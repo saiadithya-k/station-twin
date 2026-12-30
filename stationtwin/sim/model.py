@@ -11,6 +11,7 @@ DT = 5.0
 STEPS_PER_MIN = int(60 / DT)
 STAGGER_S = 360.0
 STAFF_DELAY_MIN = 3
+LAG_STEPS = 4        # camera counts are 20 s old when they arrive (assumed)
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,8 @@ class StationSim:
         self.pm_d = np.zeros(st.n); self.pm_w = np.zeros(st.n); self.peak = np.zeros(st.n)
         self.plat_cell = np.array([[st.ix(p + "a"), st.ix(p + "b")] for p in PLAT_AREA])
         self.tstep, self.ptr = 0, 0
+        self.N_lag = self.N.copy()
+        self.minutes_over = 0      # minutes in which some zone was at or above the danger density
         self.controls = Controls()
         self.staff_since = -99.0
         self.held = set(); self.hold_answers = {}
@@ -121,22 +124,27 @@ class StationSim:
             if controls.staff != self.controls.staff:
                 self.staff_since = self.minute
             self.controls = controls
+        for _ in range(int(minutes)):
+            self.part(STEPS_PER_MIN - LAG_STEPS); self.N_lag = self.N.copy(); self.part(LAG_STEPS)
+            self.minutes_over += int((self.N / self.st.area)[1:].max() >= limit("danger_density"))
+
+    def part(self, nsteps):
+        """Advance a few 5 s steps under the current controls."""
         c, st, b = self.controls, self.st, self.beh
         nxt = routing_table(c.oneway, self.closed_fob); free = routing_table(TWO_WAY, self.closed_fob)
-        for _ in range(int(minutes)):
-            t = self.minute * 60
-            if c.stagger:      # staggering only affects announcements that have not been made yet
-                self.tstag[(self.tchange > t)] = 1; self.tstag_ann[(self.tann > t)] = 1
-            else:
-                self.tstag[(self.tchange > t)] = 0; self.tstag_ann[(self.tann > t)] = 0
-            staff = c.staff if self.minute - self.staff_since >= STAFF_DELAY_MIN else 0
-            self.tstep, self.ptr = advance(
-                STEPS_PER_MIN, DT, self.tstep, self.ptr, st.kind, st.area, st.length, st.fob, st.pa, st.pb, st.pw, st.pid,
-                nxt, free, st.ix("FORE"), st.ix("GATE"), st.ix("HOLD"), st.ix("CONC"), st.ix("RENT"),
-                *[getattr(self, k) for k in self.PAX], *[getattr(self, k) for k in self.TR], self.plat_cell,
-                *[getattr(self, k) for k in self.ACC],
-                float(c.entry), c.hold, c.reroute, staff, b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap,
-                limit("danger_density"), limit("warning_density"), limit("holding_density"), STAGGER_S)
+        t = self.minute * 60
+        if c.stagger:      # staggering only affects announcements that have not been made yet
+            self.tstag[(self.tchange > t)] = 1; self.tstag_ann[(self.tann > t)] = 1
+        else:
+            self.tstag[(self.tchange > t)] = 0; self.tstag_ann[(self.tann > t)] = 0
+        staff = c.staff if self.minute - self.staff_since >= STAFF_DELAY_MIN else 0
+        self.tstep, self.ptr = advance(
+            nsteps, DT, self.tstep, self.ptr, st.kind, st.area, st.length, st.fob, st.pa, st.pb, st.pw, st.pid,
+            nxt, free, st.ix("FORE"), st.ix("GATE"), st.ix("HOLD"), st.ix("CONC"), st.ix("RENT"),
+            *[getattr(self, k) for k in self.PAX], *[getattr(self, k) for k in self.TR], self.plat_cell,
+            *[getattr(self, k) for k in self.ACC],
+            float(c.entry), c.hold, c.reroute, staff, b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap,
+            limit("danger_density"), limit("warning_density"), limit("holding_density"), STAGGER_S)
 
     # ---- audit and results
     def audit(self):
