@@ -22,7 +22,7 @@ from .sim.demand import SCENARIOS, SCENARIO_LABELS, perturbed_behaviour
 RES = ROOT / "results"
 EVAL, TUNE = 40_000, 2_000
 TRIGGERS = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)
-F_TRIGGERS = (2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
+F_TRIGGERS = (2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0)
 RUSH = [s for s in SCENARIOS if s != "normal"]
 _cache = {}
 
@@ -53,8 +53,8 @@ def make(policy):
     t = tuned()
     if policy == "reactive_tuned":
         return Playbook(t["reactive"]), None
-    if policy == "reactive_same_trigger":
-        return Playbook(t["forecast"]["trigger"]), None
+    if policy == "forecast_at_limit":          # acts when the middle forecast says the limit will be crossed within 10 minutes
+        return ForecastPlaybook(4.0, 10, False, policy), forecaster()
     if policy in ("forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule"):
         c = t[dict(oracle_rule="oracle", forecast_rule="forecast").get(policy, "median")]
         return (ForecastPlaybook(c["trigger"], c["horizon"], policy != "forecast_rule_no_uncertainty", policy),
@@ -178,7 +178,7 @@ def sensors(n):
     pd.DataFrame(Parallel(-1)(delayed(run)(s, EVAL + i) for s in SCENARIOS for i in range(n))).to_csv(f, index=False, float_format="%.5f")
 
 
-MAIN = ["no_action", "reactive_limit", "reactive_tuned", "reactive_same_trigger", "forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule",
+MAIN = ["no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule",
         "rl", "rl_no_forecast", "search", "search_no_uncertainty"]
 SHIFT = ["no_action", "reactive_limit", "reactive_tuned", "forecast_rule", "rl", "search"]
 

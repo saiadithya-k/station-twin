@@ -12,7 +12,7 @@ RES = ROOT / "results"
 INK, MUTE, GRID = "#191919", "#666666", "#e7e7e7"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 NAMES = dict(no_action="No action", reactive_limit="Reactive, at the limit (4/m²)", reactive_tuned="Reactive, tuned early trigger",
-             reactive_same_trigger="Same rule, forecast removed", forecast_rule="Forecast rule", forecast_rule_no_uncertainty="Forecast rule, uncertainty removed",
+             forecast_at_limit="Forecast, at the limit (4/m² within 10 min)", forecast_rule="Forecast, tuned trigger", forecast_rule_no_uncertainty="Forecast, tuned, uncertainty removed",
              oracle_rule="Same rule, perfect foresight", rl="RL agent", rl_no_forecast="RL agent, forecast removed", search="Simulation search",
              search_no_uncertainty="Simulation search, uncertainty removed")
 METRICS = dict(peak_density="Highest density (people/m²)", minutes_over_limit="Minutes above the limit", danger_person_min="Person-minutes above the limit",
@@ -44,7 +44,7 @@ def dots(ax, rows, colours, xlabel):
 
 
 def colour(p):
-    return {"no_action": "#8a8a8a", "reactive_limit": ORANGE, "reactive_tuned": ORANGE, "reactive_same_trigger": ORANGE, "oracle_rule": "#8a8a8a", "rl": MAGENTA, "rl_no_forecast": MAGENTA,
+    return {"no_action": "#8a8a8a", "reactive_limit": ORANGE, "reactive_tuned": ORANGE, "oracle_rule": "#8a8a8a", "rl": MAGENTA, "rl_no_forecast": MAGENTA,
             "search": AQUA, "search_no_uncertainty": AQUA}.get(p, BLUE)
 
 
@@ -72,7 +72,7 @@ def build():
             T.append(f"| {NAMES[p]} | " + " | ".join(row) + " |")
         T.append("")
     # head-to-head reductions
-    pairs = [("forecast_rule", "reactive_limit"), ("forecast_rule", "reactive_tuned"), ("forecast_rule", "reactive_same_trigger"), ("forecast_rule", "forecast_rule_no_uncertainty"), ("oracle_rule", "reactive_limit"),
+    pairs = [("forecast_rule", "reactive_limit"), ("forecast_rule", "reactive_tuned"), ("forecast_at_limit", "reactive_limit"), ("forecast_rule", "forecast_rule_no_uncertainty"), ("oracle_rule", "reactive_limit"),
              ("reactive_limit", "no_action"), ("reactive_tuned", "reactive_limit"), ("forecast_rule", "no_action"), ("search", "reactive_limit"), ("search", "reactive_tuned"), ("search", "forecast_rule"), ("search", "search_no_uncertainty"),
              ("rl", "reactive_limit"), ("rl", "reactive_tuned"), ("rl", "rl_no_forecast"), ("rl", "forecast_rule"), ("search", "no_action"), ("rl", "no_action")]
     S["reductions"] = {f"{a} vs {b}": {k: {q: round(v, 4) for q, v in reduction(d, a, b, k, RUSH).items()} for k in ("danger_person_min", "people_exposed", "minutes_over_limit", "objective")} for a, b in pairs if {a, b} <= set(pol)}
@@ -85,13 +85,13 @@ def build():
             r = S["reductions"][k]; T.append(f"| {NAMES[a]} vs {NAMES[b].lower()} | {pc(r['danger_person_min'])} | {pc(r['people_exposed'])} | {pc(r['minutes_over_limit'])} |")
     T.append("")
     # figure: main result per scenario
-    show = [p for p in ("no_action", "reactive_limit", "reactive_tuned", "forecast_rule", "rl", "search", "oracle_rule") if p in pol]
+    show = [p for p in ("no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "rl", "search", "oracle_rule") if p in pol]
     fig, ax = plt.subplots(2, 3, figsize=(12, 6.2), sharey=True)
     for a, sc in zip(ax.ravel(), RUSH):
         dots(a, [(NAMES[p], *ci(d[(d.policy == p) & (d.scenario == sc)].danger_person_min)) for p in show], [colour(p) for p in show], "Person-minutes above 4 people/m²"); a.set_title(SCENARIO_LABELS[sc], loc="left", fontsize=10.5)
     fig.tight_layout(rect=(0, 0, 1, .92)); title(fig, "Dangerous crowding by policy and scenario", f"Simulated data, {n} unseen evenings per scenario. Dots are means, lines are 95% confidence intervals."); fig.savefig(F / "main_result.png"); plt.close(fig)
     # figure: what each part adds
-    comp = [c for c in (("forecast_rule", "reactive_same_trigger", "Rule: add the forecast"), ("forecast_rule", "forecast_rule_no_uncertainty", "Rule: add uncertainty"), ("rl", "rl_no_forecast", "RL: add the forecast"),
+    comp = [c for c in (("forecast_rule", "reactive_tuned", "Rule: add the forecast"), ("forecast_rule", "forecast_rule_no_uncertainty", "Rule: add uncertainty"), ("rl", "rl_no_forecast", "RL: add the forecast"),
                         ("search", "search_no_uncertainty", "Search: add uncertainty"), ("rl", "forecast_rule", "RL instead of the forecast rule"), ("search", "forecast_rule", "Search instead of the forecast rule"), ("search", "rl", "Search instead of RL")) if {c[0], c[1]} <= set(pol)]
     fig, a = plt.subplots(figsize=(8.5, 3.9)); y = np.arange(len(comp))[::-1]; S["ablation"] = {}
     for yi, (p, q, lab) in zip(y, comp):
@@ -103,7 +103,7 @@ def build():
     if (RES / "tuning.csv").exists():
         t = pd.read_csv(RES / "tuning.csv"); fig, a = plt.subplots(figsize=(7.5, 4)); S["trigger_sweep"] = {}
         for key, lab, c, ls in (("tune_r_{}", "Reacts to the present", ORANGE, "-"), ("tune_f_{}_5", "5 min forecast", "#84b9f3", "-"), ("tune_f_{}_10", "10 min forecast", BLUE, "-"), ("tune_f_{}_15", "15 min forecast", "#0f4a96", "-"), ("tune_o_{}_15", "Perfect 15 min foresight", "#8a8a8a", "--")):
-            xs = [x for x in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0) if key.format(x) in set(t.policy)]; ys = [t[t.policy == key.format(x)].danger_person_min.mean() for x in xs]
+            xs = [x for x in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0) if key.format(x) in set(t.policy)]; ys = [t[t.policy == key.format(x)].danger_person_min.mean() for x in xs]
             S["trigger_sweep"][lab] = dict(zip(map(str, xs), [round(float(v), 1) for v in ys])); a.plot(xs, ys, ls, color=c, lw=2, marker="o", ms=6, mec="white", label=lab)
         a.set_ylim(0); a.set_xlabel("Density that triggers action (people/m²)"); a.set_ylabel("Person-minutes above 4 people/m²"); a.legend(frameon=False, fontsize=9)
         fig.tight_layout(rect=(0, 0, 1, .9)); title(fig, "The same rule, triggered by the present or by a forecast", "Simulated tuning evenings, not the evaluation runs. Means over six crowded scenarios."); fig.savefig(F / "forecast_value.png"); plt.close(fig)
