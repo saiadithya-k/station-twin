@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "stationtwin"
+version = "1.0.0"
+description = "Simulated digital twin of a busy Indian railway junction: crowd forecasting and shielded action recommendation"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["numpy>=1.26","numba>=0.59","pandas>=2.0","pyyaml","scikit-learn>=1.4","lightgbm>=4.0","joblib","matplotlib","fastapi","uvicorn","torch>=2.2","gymnasium>=0.29","stable-baselines3>=2.3","sb3-contrib>=2.3"]
+[project.optional-dependencies]
+dev = ["pytest","httpx"]
+micro = ["jupedsim>=1.2","shapely"]
+vision = ["pillow","torchvision"]
+[tool.setuptools.packages.find]
+include = ["stationtwin*"]
+[tool.setuptools.package-data]
+"stationtwin.dashboard" = ["static/*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
