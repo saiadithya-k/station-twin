@@ -43,6 +43,14 @@ def test_clone_is_independent():
     assert np.array_equal(a.N, n) and a.minute == 60
 
 
+def test_future_copy_gives_exactly_the_same_future():
+    from stationtwin.forecast.base import rollout_peaks
+    a = StationSim("festival", 2); a.step(minutes=80)
+    small = a.future_copy(15)
+    assert len(small.pcell) < len(a.pcell)
+    assert np.array_equal(rollout_peaks(small), rollout_peaks(a.clone()))
+
+
 def test_passenger_mix():
     p = make_passengers(make_trains("festival", 1), 1, Behaviour())
     kinds = set(p["kind"]); assert {RESERVED, WAITLISTED, ARRIVING} <= kinds

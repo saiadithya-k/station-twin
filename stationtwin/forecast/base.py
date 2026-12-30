@@ -25,7 +25,7 @@ def rollout_peaks(sim, minutes=15):
     """Highest density per cell in each 5-minute window of a simulated future, under the current controls."""
     out = np.zeros((3, sim.st.n))
     for m in range(minutes):
-        sim.step(minutes=1)
+        sim.part(12)
         if sim.done:
             break
         out[m // 5] = np.maximum(out[m // 5], sim.density)
@@ -46,7 +46,7 @@ class TwinRollout:
     name = "twin_rollout"
 
     def raw(self, ctx):
-        return rollout_peaks(ctx.twin.sim.clone())
+        return rollout_peaks(ctx.twin.sim.future_copy(15))
 
 
 class Oracle:
@@ -54,5 +54,5 @@ class Oracle:
     name = "oracle"
 
     def __call__(self, ctx):
-        p = rollout_peaks(ctx.real.clone())
+        p = rollout_peaks(ctx.real.future_copy(15))
         return Forecast(p, p, p)

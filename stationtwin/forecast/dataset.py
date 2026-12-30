@@ -35,7 +35,7 @@ def one_run(i, base, every=1):
         if e.real.minute >= 10 and e.real.minute <= 225 and int(e.real.minute) % every == 0:
             e.ctx.belief.controls = e.real.controls                      # controls after this minute's action
             e.twin.sim.controls = e.real.controls
-            X.append(featurize(e.ctx)); Y.append(rollout_peaks(e.real.clone()).T); T.append(e.real.minute)
+            X.append(featurize(e.ctx)); Y.append(rollout_peaks(e.real.future_copy(15)).T); T.append(e.real.minute)
     m = e.real.st.monitored
     return np.array(X, np.float32)[:, m], np.array(Y, np.float32)[:, m], np.full(len(T), i % len(SCENARIOS)), np.full(len(T), seed)
 

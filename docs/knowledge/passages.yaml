@@ -1,0 +1,52 @@
+# Short paraphrases of official and professional guidance, used for retrieval. Each keeps its source and location.
+# Numbers may only appear in an explanation if they are here or in the simulator's fact sheet.
+- id: NDMA-1
+  source: "NDMA (India), Managing Crowd at Events and Venues of Mass Gathering, 2014, section 2.2.4, p. 15"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: Late platform changes are named among the behaviours that can set off a crowd incident.
+  topics: platform change announcement late surge keep platform
+- id: NDMA-2
+  source: "NDMA (India), 2014, section 3.4.7, p. 30"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: Control when platform information is released, show timetables widely, and keep information points away from bottlenecks.
+  topics: announcement stagger platform information timing coach
+- id: NDMA-3
+  source: "NDMA (India), 2014, section 3.5.1, p. 31"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: Emergency exits must never be blocked, and other routes should be ready to relieve crowd pressure.
+  topics: emergency exit reroute alternative route fob relieve pressure
+- id: NDMA-4
+  source: "NDMA (India), 2014, section 3.7.2, p. 36"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: Where access is narrow and undivided, one-way movement should be considered so that opposite streams do not cross.
+  topics: one-way loop stairs counterflow narrow
+- id: NDMA-5
+  source: "NDMA (India), 2014, section 3.7.2, p. 36"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: People should enter the queuing system gradually and not in a surge.
+  topics: entry slow pause gate surge queue
+- id: NDMA-6
+  source: "NDMA (India), 2014, section 3.2.4, pp. 21-22"
+  url: https://sdma.goa.gov.in/sites/default/files/2022-05/managingcrowdsguide.pdf
+  text: Crowd control balances demand and capacity by managing who enters, how people are released and how they leave; holding capacity should be worked out in advance.
+  topics: holding area hold release capacity entry staff
+- id: PIB-1
+  source: "Ministry of Railways, Press Information Bureau release 2115507, 2025"
+  url: https://pib.gov.in/PressReleasePage.aspx?PRID=2115507
+  text: Indian Railways is setting up permanent waiting areas outside its busiest stations so that passengers move to platforms only when their trains arrive.
+  topics: holding area hold waiting outside platform release
+- id: PIB-2
+  source: "Ministry of Railways, Press Information Bureau release 2115507, 2025"
+  url: https://pib.gov.in/PressReleasePage.aspx?PRID=2115507
+  text: Major stations are to have a director with authority to take decisions on the spot, and war rooms where departments work together during crowding.
+  topics: staff request train hold operations director decision keep platform
+- id: SGSA-1
+  source: "Sports Grounds Safety Authority (UK), Green Guide flow rates"
+  url: https://sgsa.org.uk/physical-factors/circulation/egress/
+  text: The highest egress flow used in design is 66 people per metre of width per minute on stairs and 82 on level ground.
+  topics: stairs capacity flow fob staff width
+- id: STILL-1
+  source: "G. K. Still, Crowd problems and crowd safety (PhD chapter 2, updated)"
+  url: https://gkstill.com/CV/PhD/Chapter2.html
+  text: International guidance agrees that risk becomes significant above 4 people per square metre.
+  topics: density danger limit crowd crush no change

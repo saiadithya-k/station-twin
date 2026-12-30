@@ -70,5 +70,5 @@ def featurize(ctx):
     X[:, i + 2] = d[st.ix("CONC")]; X[:, i + 3] = d[st.ix("FORE")]; i += 4
     X[:, i] = st.kind == 2; X[:, i + 1] = st.kind == 3; X[:, i + 2] = st.kind == 4
     X[:, i + 3] = (st.kind == 1) & (st.fob > 0); X[:, i + 4] = np.log(st.area) / 8; i += 5
-    X[:, i:i + 3] = rollout_peaks(ctx.twin.sim.clone()).T
+    X[:, i:i + 3] = rollout_peaks(ctx.twin.sim.future_copy(15)).T
     return X

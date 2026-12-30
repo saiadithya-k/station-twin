@@ -73,6 +73,7 @@ class Twin:
     def __init__(self, real, assumed_strength=0.25):
         plan = [dict(x, new_plat=-1, change_at=1e6) for x in real.plan]     # undecided events are unknown
         self.sim = StationSim(real.scenario, real.seed, Behaviour(), trains=plan, pax_seed=real.seed + 100003)
+        self.sim._req_rng = np.zeros_like(self.sim._req_rng)      # the twin cannot know how operations will answer
         self.st = real.st; n = self.st.n
         self.x = np.zeros(n); self.P = np.full(n, 25.0); self.strength = assumed_strength
         self.same = np.zeros(n, int); self.lastz = np.full(n, np.nan)

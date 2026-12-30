@@ -83,6 +83,18 @@ class StationSim:
         c = copy.copy(self)
         for k in self.PAX + self.TR + self.ACC:
             setattr(c, k, getattr(self, k).copy())
+        c.plan = list(self.plan); c.held = set(self.held); c.hold_answers = dict(self.hold_answers)
+        return c
+
+    def future_copy(self, minutes):
+        """Copy holding only people who can matter in the next `minutes`: same dynamics, far fewer records."""
+        c = copy.copy(self)
+        keep = (self.pstat == INSIDE) | ((self.pstat == NOT_YET) & (self.pspawn <= (self.minute + minutes + 1) * 60))
+        for k in self.PAX:
+            setattr(c, k, getattr(self, k)[keep])
+        for k in self.TR + self.ACC:
+            setattr(c, k, getattr(self, k).copy())
+        c.ptr = int((c.pstat != NOT_YET).sum()); c.plan = list(self.plan)
         c.held = set(self.held); c.hold_answers = dict(self.hold_answers)
         return c
 

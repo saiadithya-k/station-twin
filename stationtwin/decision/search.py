@@ -1,0 +1,50 @@
+"""Simulation search: try every action the shield allows on copies of the digital twin and keep the cheapest."""
+from dataclasses import replace
+import numpy as np
+from ..safety.actions import ACTIONS, execute
+from .objective import cost, tally
+
+ACCEPT = 0.5          # assumed chance that operations agree to a request
+
+
+class SearchPolicy:
+    needs_forecast = True
+
+    def __init__(self, horizon=15, members=3, watch_level=2.0, use_forecast=True, name="search"):
+        self.h, self.members, self.level, self.use_forecast, self.name = horizon, members, watch_level, use_forecast, name
+        self.table = []
+
+    def variants(self, sim):
+        """Ways the station might differ from the twin: weaker compliance, faster reactions, narrower effective stairs."""
+        b = sim.beh
+        alt = [b, replace(b, comply=.5, react_scale=.75, stair_cap=.92), replace(b, comply=.85, react_scale=1.25, speed=.94)]
+        return alt[:self.members]
+
+    def evaluate(self, ctx, action, beh):
+        def one(a):
+            s = ctx.twin.sim.future_copy(self.h); s.beh = beh; s.controls = ctx.belief.controls
+            t0 = tally(s); execute(s, a)
+            for _ in range(self.h):
+                if s.done:
+                    break
+                s.part(12)
+            return cost(t0, tally(s), a != "noop")
+        j = one(action)
+        return ACCEPT * j + (1 - ACCEPT) * (one("noop") + 5) if action.startswith("ask_") else j
+
+    def decide(self, ctx):
+        b = ctx.belief; self.table = []
+        worst = max(b.density.max(), b.upper.max() if self.use_forecast else 0)
+        idle = b.controls == type(b.controls)()
+        if idle and worst < self.level:
+            return "noop"                                   # nothing building up and nothing to undo
+        allowed = [a for a in ACTIONS if ctx.shield.check(a, b)[0]]
+        v = self.variants(ctx.twin.sim)
+        first = {a: self.evaluate(ctx, a, v[0]) for a in allowed}
+        top = sorted(first, key=first.get)[:4]
+        if "noop" not in top:
+            top.append("noop")
+        score = {a: np.mean([first[a]] + [self.evaluate(ctx, a, x) for x in v[1:]]) for a in top}
+        self.table = sorted(((a, float(score.get(a, first[a])), a in score) for a in allowed), key=lambda r: r[1])
+        best = min(score, key=score.get)
+        return best if score[best] < score["noop"] - 1e-6 else "noop"
