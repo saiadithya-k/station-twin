@@ -1,0 +1,16 @@
+{
+ "situations": 210,
+ "shown_with_unsupported_content": 0,
+ "written_by": {
+  "template": 210
+ },
+ "first_reasons_llm_text_was_rejected": [],
+ "corrupted_texts_caught": {
+  "safety promise": "49/49",
+  "other action": "38/38",
+  "invented number": "40/40",
+  "changed number": "43/47",
+  "invented source": "36/36"
+ },
+ "llm_note": "No real LLM was run in this evaluation; the figures cover the template and the verifier."
+}
