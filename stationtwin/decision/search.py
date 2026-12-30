@@ -10,7 +10,9 @@ ACCEPT = 0.5          # assumed chance that operations agree to a request
 class SearchPolicy:
     needs_forecast = True
 
-    def __init__(self, horizon=15, members=3, watch_level=2.0, use_forecast=True, name="search"):
+    def __init__(self, horizon=15, members=3, watch_level=2.0, use_forecast=True, min_gain=10.0, loop_gain=300.0, name="search"):
+        self.loop_gain = loop_gain        # a one-way loop cannot be undone until the stairs clear, so it must promise much more
+        self.min_gain = min_gain          # smaller expected gains are not worth disturbing people (assumed)
         self.h, self.members, self.level, self.use_forecast, self.name = horizon, members, watch_level, use_forecast, name
         self.table = []
 
@@ -46,5 +48,5 @@ class SearchPolicy:
             top.append("noop")
         score = {a: np.mean([first[a]] + [self.evaluate(ctx, a, x) for x in v[1:]]) for a in top}
         self.table = sorted(((a, float(score.get(a, first[a])), a in score) for a in allowed), key=lambda r: r[1])
-        best = min(score, key=score.get)
-        return best if score[best] < score["noop"] - 1e-6 else "noop"
+        need = lambda a: self.loop_gain if a.startswith("oneway_") and a != "oneway_off" else 0.0 if a == "noop" else self.min_gain
+        return min(score, key=lambda a: score[a] + need(a))

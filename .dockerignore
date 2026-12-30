@@ -1,0 +1,5 @@
+.git
+.venv
+data/generated
+data/vision
+**/__pycache__

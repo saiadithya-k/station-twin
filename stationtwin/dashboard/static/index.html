@@ -33,6 +33,8 @@
     <div class="under">
       <figure><figcaption><span id="zname"></span><small>People per m². Shaded band: 80% forecast range.</small></figcaption><svg id="zone" viewBox="0 0 480 190"></svg></figure>
       <figure><figcaption><span>Most crowded zone in the station</span><small><i class="l with"></i>With your decisions <i class="l without"></i>If nobody had acted</small></figcaption><svg id="versus" viewBox="0 0 480 190"></svg></figure>
+      <div><h2>Trains</h2><table id="trains"></table></div>
+      <div><h2>Decisions</h2><ol id="log" class="log"></ol></div>
     </div>
   </section>
   <aside>
@@ -42,8 +44,6 @@
       <p class="hint">Tries one action on the twin for the next 15 minutes. Nothing changes in the station.</p>
       <div class="try"><select id="wi"></select><button id="wigo">Try it</button></div><div id="wiout"></div></section>
     <section><h2>Tonight so far</h2><table id="score"></table></section>
-    <section><h2>Trains</h2><table id="trains"></table></section>
-    <section><h2>Decisions</h2><ol id="log" class="log"></ol></section>
   </aside>
 </main>
 <footer>Research prototype. It is not certified for safety and must not be used to run a real station. Limits marked "assumed" are listed in configs/limits.yaml. <span id="models"></span></footer>

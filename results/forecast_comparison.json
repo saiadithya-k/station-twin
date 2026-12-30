@@ -1,0 +1,287 @@
+{
+ "note": "All data simulated. Test = runs never used for training or calibration.",
+ "train_runs": 630,
+ "calibration_runs": 105,
+ "test_runs": 210,
+ "test_moments": 45360,
+ "gnn": {
+  "hidden": 64,
+  "layers": 3,
+  "epochs": 12,
+  "parameters": 53592,
+  "device": "cpu",
+  "validation_curve": [
+   0.02875,
+   0.02623,
+   0.02427,
+   0.02392,
+   0.02392,
+   0.02327,
+   0.02307,
+   0.0229,
+   0.02293,
+   0.02243,
+   0.02245,
+   0.02243
+  ]
+ },
+ "train_seconds": {
+  "gradient_boosting": 665,
+  "gnn": 484
+ },
+ "models": {
+  "last_value": {
+   "5": {
+    "mae": 0.1305,
+    "mae_dense": 2.0913,
+    "pinball": 0.0512,
+    "coverage": 0.8011,
+    "coverage_dense": 0.253,
+    "width": 0.3389,
+    "recall_upper": 0.6085,
+    "precision_upper": 0.6554,
+    "recall_median": 0.5206,
+    "precision_median": 0.8402
+   },
+   "10": {
+    "mae": 0.1699,
+    "mae_dense": 2.6898,
+    "pinball": 0.064,
+    "coverage": 0.8006,
+    "coverage_dense": 0.1132,
+    "width": 0.4004,
+    "recall_upper": 0.3437,
+    "precision_upper": 0.4782,
+    "recall_median": 0.3213,
+    "precision_median": 0.5183
+   },
+   "15": {
+    "mae": 0.1808,
+    "mae_dense": 2.8517,
+    "pinball": 0.0672,
+    "coverage": 0.7997,
+    "coverage_dense": 0.08,
+    "width": 0.4325,
+    "recall_upper": 0.2413,
+    "precision_upper": 0.3462,
+    "recall_median": 0.2293,
+    "precision_median": 0.3677
+   }
+  },
+  "twin_rollout": {
+   "5": {
+    "mae": 0.076,
+    "mae_dense": 0.9486,
+    "pinball": 0.0275,
+    "coverage": 0.8011,
+    "coverage_dense": 0.5896,
+    "width": 0.1926,
+    "recall_upper": 0.7523,
+    "precision_upper": 0.6458,
+    "recall_median": 0.7315,
+    "precision_median": 0.6829
+   },
+   "10": {
+    "mae": 0.0777,
+    "mae_dense": 1.0823,
+    "pinball": 0.0283,
+    "coverage": 0.811,
+    "coverage_dense": 0.5687,
+    "width": 0.207,
+    "recall_upper": 0.6915,
+    "precision_upper": 0.586,
+    "recall_median": 0.6687,
+    "precision_median": 0.6159
+   },
+   "15": {
+    "mae": 0.0784,
+    "mae_dense": 1.1753,
+    "pinball": 0.0287,
+    "coverage": 0.8088,
+    "coverage_dense": 0.5595,
+    "width": 0.2055,
+    "recall_upper": 0.6443,
+    "precision_upper": 0.5689,
+    "recall_median": 0.6241,
+    "precision_median": 0.5995
+   }
+  },
+  "gradient_boosting_no_twin": {
+   "5": {
+    "mae": 0.09,
+    "mae_dense": 1.8526,
+    "pinball": 0.0285,
+    "coverage": 0.8279,
+    "coverage_dense": 0.4816,
+    "width": 0.2841,
+    "recall_upper": 0.7266,
+    "precision_upper": 0.5961,
+    "recall_median": 0.5547,
+    "precision_median": 0.8017
+   },
+   "10": {
+    "mae": 0.1008,
+    "mae_dense": 2.5705,
+    "pinball": 0.0319,
+    "coverage": 0.8244,
+    "coverage_dense": 0.4026,
+    "width": 0.3077,
+    "recall_upper": 0.5675,
+    "precision_upper": 0.4554,
+    "recall_median": 0.1085,
+    "precision_median": 0.7642
+   },
+   "15": {
+    "mae": 0.1042,
+    "mae_dense": 2.8302,
+    "pinball": 0.0331,
+    "coverage": 0.8263,
+    "coverage_dense": 0.3986,
+    "width": 0.3127,
+    "recall_upper": 0.5148,
+    "precision_upper": 0.4336,
+    "recall_median": 0.0,
+    "precision_median": 0.0
+   }
+  },
+  "gradient_boosting": {
+   "5": {
+    "mae": 0.0664,
+    "mae_dense": 1.2196,
+    "pinball": 0.0215,
+    "coverage": 0.8339,
+    "coverage_dense": 0.6269,
+    "width": 0.2098,
+    "recall_upper": 0.8108,
+    "precision_upper": 0.6095,
+    "recall_median": 0.5238,
+    "precision_median": 0.8767
+   },
+   "10": {
+    "mae": 0.0701,
+    "mae_dense": 1.4429,
+    "pinball": 0.0229,
+    "coverage": 0.8315,
+    "coverage_dense": 0.5982,
+    "width": 0.2174,
+    "recall_upper": 0.7416,
+    "precision_upper": 0.5243,
+    "recall_median": 0.4453,
+    "precision_median": 0.7675
+   },
+   "15": {
+    "mae": 0.0712,
+    "mae_dense": 1.4413,
+    "pinball": 0.0234,
+    "coverage": 0.8297,
+    "coverage_dense": 0.5927,
+    "width": 0.2188,
+    "recall_upper": 0.703,
+    "precision_upper": 0.4956,
+    "recall_median": 0.5255,
+    "precision_median": 0.6841
+   }
+  },
+  "gnn": {
+   "5": {
+    "mae": 0.0613,
+    "mae_dense": 0.7808,
+    "pinball": 0.0197,
+    "coverage": 0.814,
+    "coverage_dense": 0.7001,
+    "width": 0.1945,
+    "recall_upper": 0.8947,
+    "precision_upper": 0.5183,
+    "recall_median": 0.7779,
+    "precision_median": 0.7526
+   },
+   "10": {
+    "mae": 0.0658,
+    "mae_dense": 0.8989,
+    "pinball": 0.0211,
+    "coverage": 0.8167,
+    "coverage_dense": 0.6988,
+    "width": 0.2106,
+    "recall_upper": 0.8814,
+    "precision_upper": 0.4012,
+    "recall_median": 0.7229,
+    "precision_median": 0.6667
+   },
+   "15": {
+    "mae": 0.0696,
+    "mae_dense": 0.9568,
+    "pinball": 0.0223,
+    "coverage": 0.8199,
+    "coverage_dense": 0.6898,
+    "width": 0.2194,
+    "recall_upper": 0.8699,
+    "precision_upper": 0.3656,
+    "recall_median": 0.6803,
+    "precision_median": 0.6375
+   }
+  }
+ },
+ "per_scenario": {
+  "last_value": {
+   "normal": 0.0939,
+   "festival": 0.195,
+   "platform_change": 0.1733,
+   "two_trains": 0.1702,
+   "long_delay": 0.1763,
+   "fob_closed": 0.1201,
+   "faulty_sensors": 0.194
+  },
+  "twin_rollout": {
+   "normal": 0.0465,
+   "festival": 0.0953,
+   "platform_change": 0.085,
+   "two_trains": 0.0834,
+   "long_delay": 0.085,
+   "fob_closed": 0.0503,
+   "faulty_sensors": 0.096
+  },
+  "gradient_boosting_no_twin": {
+   "normal": 0.0543,
+   "festival": 0.1202,
+   "platform_change": 0.1067,
+   "two_trains": 0.1032,
+   "long_delay": 0.1108,
+   "fob_closed": 0.0692,
+   "faulty_sensors": 0.124
+  },
+  "gradient_boosting": {
+   "normal": 0.0405,
+   "festival": 0.0848,
+   "platform_change": 0.0756,
+   "two_trains": 0.074,
+   "long_delay": 0.076,
+   "fob_closed": 0.0469,
+   "faulty_sensors": 0.0869
+  },
+  "gnn": {
+   "normal": 0.0363,
+   "festival": 0.0818,
+   "platform_change": 0.0735,
+   "two_trains": 0.0699,
+   "long_delay": 0.0708,
+   "fob_closed": 0.0438,
+   "faulty_sensors": 0.0829
+  }
+ },
+ "mean_pinball": {
+  "last_value": 0.0608,
+  "twin_rollout": 0.02817,
+  "gradient_boosting_no_twin": 0.03117,
+  "gradient_boosting": 0.0226,
+  "gnn": 0.02103
+ },
+ "selected": "gnn",
+ "lead_over_second": {
+  "second": "gradient_boosting",
+  "mean": 0.001542,
+  "ci95": [
+   0.001338,
+   0.001755
+  ]
+ }
+}

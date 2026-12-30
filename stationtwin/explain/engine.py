@@ -77,7 +77,7 @@ def numbers(text):
 
 def verify(text, facts, docs):
     """Returns a list of problems; empty means every number, source and action is supported."""
-    ok = {float(v) for k, v in facts.items() if isinstance(v, (int, float))}; bad = []
+    ok = {float(v) for k, v in facts.items() if isinstance(v, (int, float))} | set(numbers(facts["action_label"])[0]); bad = []
     cited = re.findall(r"\[([A-Z]+-\d)\]", text); known = {d["id"]: d for d in docs}
     for i in cited:
         if i not in known:

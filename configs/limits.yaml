@@ -10,5 +10,5 @@ jam_density:      {value: 5.4, status: cited, source: "Weidmann 1993 (as given i
 min_action_gap_min: {value: 3, status: assumed, source: "Same control may not change again sooner"}
 max_changes_per_10min: {value: 4, status: assumed, source: "Staff workload limit"}
 max_entry_pause_min: {value: 10, status: assumed, source: "Pausing entry longer moves the danger to the street"}
-max_uncertainty:  {value: 1.5, status: assumed, source: "Forecast interval width (people/m2) above which only safe rules are used"}
+max_uncertainty:  {value: 4.0, status: assumed, source: "Forecast interval width (people/m2) above which only safe rules are used. Chosen on tuning evenings: at 1.5 the rule blocked rerouting in most crowded minutes and made crowding worse"}
 max_missing_sensors: {value: 0.3, status: assumed, source: "Share of missing sensors above which only safe rules are used"}

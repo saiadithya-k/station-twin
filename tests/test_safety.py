@@ -34,7 +34,7 @@ UNSAFE = [
     ("loop that leaves only a packed landing as the way out", "oneway_1out_2in",
      belief(dens={"A2_23": 4.5, "A2_45": 4.5}), "emergency_route"),
     ("redirect while sensors are failing", "reroute_fob2", belief(missing=.5), "blind"),
-    ("redirect while the forecast is too uncertain", "reroute_fob2", belief(uncertainty=2.0), "blind"),
+    ("redirect while the forecast is too uncertain", "reroute_fob2", belief(uncertainty=4.5), "blind"),
     ("one-way while blind", "oneway_1out_2in", belief(missing=.5), "blind"),
     ("action not on the list", "close_all_exits", belief(), "unknown"),
 ]

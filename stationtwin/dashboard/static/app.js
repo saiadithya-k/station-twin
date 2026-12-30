@@ -38,7 +38,7 @@ function drawMap() {
     r.addEventListener("mousemove", e => tip(e, () => { const k = i(n); return `<b>${esc(L.labels[k])}</b><br>Now ${S.now[k].toFixed(1)}, in 10 min ${S.forecast.median[1][k].toFixed(1)} (${S.forecast.lower[1][k].toFixed(1)} to ${S.forecast.upper[1][k].toFixed(1)}) people/m²<br>About ${Math.round(S.now[k] * L.area[k])} people on ${L.area[k]} m²`; }));
     r.addEventListener("mouseleave", hide); m.append(g);
   }
-  for (const [k, x] of [[1, 215], [2, 705]]) m.append(el("text", { x: x - 2, y: 310, class: "maplab", "text-anchor": "start" }, "FOB " + k));
+  for (const [k, x] of [[1, 215], [2, 705]]) m.append(el("text", { x: x + 26, y: 310, class: "maplab", "text-anchor": "end" }, "FOB " + k));
   $("#key").innerHTML = RAMP.map(([t, c], j) => `<span style="background:${c};color:${inkOn(t)}">${j == 0 ? "0" : t}${j == RAMP.length - 1 ? "+ danger" : ""}</span>`).join("");
 }
 function tip(e, f) { const t = $("#tip"); t.innerHTML = f(); t.style.display = "block"; t.style.left = Math.min(e.clientX + 14, innerWidth - 290) + "px"; t.style.top = Math.min(e.clientY + 14, innerHeight - 90) + "px"; }
@@ -89,7 +89,7 @@ function lists() {
 }
 const TEXT = ["New here? The demo takes about 2 minutes: a full train changes platform at the last moment, and you decide what to do.",
   "Demo, step 1 of 3. Press Play. The evening runs one minute at a time and stops by itself when the system has a recommendation.",
-  "Demo, step 2 of 3. Read the recommendation on the right, then press Approve or Reject. Press Play to continue. Each approval changes the station.",
+  "Demo, step 2 of 3. Read the recommendation on the right, then press Approve or Reject. Press Play again after each decision.",
   "Demo, step 3 of 3. Keep playing. The lower right chart compares your evening with the same evening if nobody had acted. Try an action under “What if?” at any time."];
 function guide(n) { demo = n; $("#guide").hidden = false; $("#guidetext").textContent = TEXT[n]; $("#demo").style.display = n ? "none" : ""; }
 function stop() { clearInterval(timer); timer = null; $("#play").textContent = "Play"; }

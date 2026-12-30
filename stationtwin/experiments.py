@@ -22,6 +22,7 @@ from .sim.demand import SCENARIOS, SCENARIO_LABELS, perturbed_behaviour
 RES = ROOT / "results"
 EVAL, TUNE = 40_000, 2_000
 TRIGGERS = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)
+F_TRIGGERS = (2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
 RUSH = [s for s in SCENARIOS if s != "normal"]
 _cache = {}
 
@@ -47,15 +48,15 @@ def make(policy):
         return Playbook(4.0), None
     if policy.startswith("tune_r_"):
         return Playbook(float(policy[7:])), None
-    if policy.startswith(("tune_f_", "tune_o_")):
-        t, h = policy[7:].split("_"); return ForecastPlaybook(float(t), int(h)), forecaster("oracle" if policy[5] == "o" else "selected")
+    if policy.startswith(("tune_f_", "tune_o_", "tune_m_")):
+        t, h = policy[7:].split("_"); return ForecastPlaybook(float(t), int(h), policy[5] != "m"), forecaster("oracle" if policy[5] == "o" else "selected")
     t = tuned()
     if policy == "reactive_tuned":
         return Playbook(t["reactive"]), None
     if policy == "reactive_same_trigger":
         return Playbook(t["forecast"]["trigger"]), None
     if policy in ("forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule"):
-        c = t["oracle"] if policy == "oracle_rule" else t["forecast"]
+        c = t[dict(oracle_rule="oracle", forecast_rule="forecast").get(policy, "median")]
         return (ForecastPlaybook(c["trigger"], c["horizon"], policy != "forecast_rule_no_uncertainty", policy),
                 forecaster("oracle" if policy == "oracle_rule" else "selected"))
     from .decision.search import SearchPolicy
@@ -103,14 +104,15 @@ def tune(n):
     seeds = range(TUNE, TUNE + n); f = RES / "tuning.csv"
     if (RES / "tuned.json").exists():
         return
-    pol = [f"tune_r_{t}" for t in TRIGGERS] + [f"tune_f_{t}_{h}" for t in TRIGGERS for h in (5, 10, 15)] + \
-          [f"tune_o_{t}_{h}" for t in TRIGGERS[2:] for h in (10, 15)]
+    pol = [f"tune_r_{t}" for t in TRIGGERS] + [f"tune_f_{t}_{h}" for t in F_TRIGGERS for h in (5, 10, 15)] + \
+          [f"tune_o_{t}_{h}" for t in TRIGGERS[2:] for h in (10, 15)] + \
+          [f"tune_m_{t}_{h}" for t in TRIGGERS[1:] for h in (10, 15)]
     d = table("tuning", pol, RUSH, seeds); g = d.groupby("policy").objective.mean()
     pick = lambda k: min((p for p in g.index if p.startswith(k)), key=lambda p: g[p])
     th = lambda p: dict(trigger=float(p[7:].split("_")[0]), horizon=int(p.split("_")[-1]))
-    out = dict(reactive=float(pick("tune_r_")[7:]), forecast=th(pick("tune_f_")), oracle=th(pick("tune_o_")), runs_per_setting=n * len(RUSH),
+    out = dict(reactive=float(pick("tune_r_")[7:]), forecast=th(pick("tune_f_")), oracle=th(pick("tune_o_")), median=th(pick("tune_m_")), runs_per_setting=n * len(RUSH),
                objective={k: round(float(v), 1) for k, v in g.items()})
-    (RES / "tuned.json").write_text(json.dumps(out, indent=1)); print("tuned", {k: out[k] for k in ("reactive", "forecast", "oracle")})
+    (RES / "tuned.json").write_text(json.dumps(out, indent=1)); print("tuned", {k: out[k] for k in ("reactive", "forecast", "median", "oracle")})
 
 
 # ---- alarms, measured on evenings where nobody acts, so that a prevented crush cannot look like a false alarm
@@ -190,7 +192,7 @@ if __name__ == "__main__":
         a.runs = 3
     n = a.runs
     if not a.figures:
-        sensors(n); tune(12); alarms(n)
+        sensors(n); tune(8); alarms(n)
         table("main", MAIN, SCENARIOS, range(EVAL, EVAL + n))
         table("shift", SHIFT, RUSH[:5], range(EVAL + 500, EVAL + 500 + max(3, n // 3)), [b for b in BEHAVIOURS if b != "nominal"])
     report.build()

@@ -65,7 +65,7 @@ class GBMForecaster:
 
     def predict_nodes(self, X):
         D = self.design(X, self.cols); S, N = X.shape[:2]
-        out = np.stack([np.stack([m.predict(D, num_threads=1) for m in row], -1) for row in self.models], -2)
+        out = np.stack([np.stack([m.predict(D, num_threads=1 if len(D) < 5000 else 0) for m in row], -1) for row in self.models], -2)
         return np.sort(out.reshape(S, N, 3, 3), -1)
 
 
