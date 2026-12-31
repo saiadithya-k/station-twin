@@ -15,7 +15,7 @@ from joblib import Parallel, delayed
 from .config import ROOT, limit
 from .decision.loop import Evening
 from .decision.objective import WEIGHTS
-from .decision.rules import ForecastPlaybook, NoAction, Playbook
+from .decision.rules import ForecastPlaybook, NoAction, Playbook, Preventive
 from .forecast.base import Oracle
 from .sim.demand import SCENARIOS, SCENARIO_LABELS, perturbed_behaviour
 
@@ -50,7 +50,13 @@ def make(policy):
         return Playbook(float(policy[7:])), None
     if policy.startswith(("tune_f_", "tune_o_", "tune_m_")):
         t, h = policy[7:].split("_"); return ForecastPlaybook(float(t), int(h), policy[5] != "m"), forecaster("oracle" if policy[5] == "o" else "selected")
+    if policy == "always_stagger":
+        return Preventive(), None
     t = tuned()
+    if policy == "stagger_reactive":
+        return Preventive(Playbook(t["reactive"]), policy), None
+    if policy == "stagger_forecast":
+        c = t["forecast"]; return Preventive(ForecastPlaybook(c["trigger"], c["horizon"]), policy), forecaster()
     if policy == "reactive_tuned":
         return Playbook(t["reactive"]), None
     if policy == "forecast_at_limit":          # acts when the middle forecast says the limit will be crossed within 10 minutes
@@ -74,7 +80,8 @@ def make(policy):
 
 BEHAVIOURS = dict(
     nominal={}, low_compliance=dict(comply=.3), narrow_stairs=dict(stair_cap=.75), more_people=dict(demand=1.25),
-    fast_reaction=dict(react_scale=.4))
+    fast_reaction=dict(react_scale=.4),
+    ignore_calls=dict(stagger_comply=.4))
 
 
 def one(policy, sc, seed, behaviour="nominal"):
@@ -179,8 +186,8 @@ def sensors(n):
 
 
 MAIN = ["no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule",
-        "rl", "rl_no_forecast", "search", "search_no_uncertainty"]
-SHIFT = ["no_action", "reactive_limit", "reactive_tuned", "forecast_rule", "rl", "search"]
+        "rl", "rl_no_forecast", "always_stagger", "stagger_reactive", "stagger_forecast", "search", "search_no_uncertainty"]
+SHIFT = ["no_action", "reactive_limit", "reactive_tuned", "forecast_rule", "always_stagger", "rl", "search"]
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--quick", action="store_true"); a.add_argument("--figures", action="store_true")

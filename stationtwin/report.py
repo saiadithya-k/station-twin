@@ -13,7 +13,7 @@ INK, MUTE, GRID = "#191919", "#666666", "#e7e7e7"
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
 NAMES = dict(no_action="No action", reactive_limit="Reactive, at the limit (4/m²)", reactive_tuned="Reactive, tuned early trigger",
              forecast_at_limit="Forecast, at the limit (4/m² within 10 min)", forecast_rule="Forecast, tuned trigger", forecast_rule_no_uncertainty="Forecast, tuned, uncertainty removed",
-             oracle_rule="Same rule, perfect foresight", rl="RL agent", rl_no_forecast="RL agent, forecast removed", search="Simulation search",
+             oracle_rule="Same rule, perfect foresight", always_stagger="Fixed: always announce coach by coach", stagger_reactive="Fixed measure + reactive, tuned", stagger_forecast="Fixed measure + forecast, tuned", rl="RL agent", rl_no_forecast="RL agent, forecast removed", search="Simulation search",
              search_no_uncertainty="Simulation search, uncertainty removed")
 METRICS = dict(peak_density="Highest density (people/m²)", minutes_over_limit="Minutes above the limit", danger_person_min="Person-minutes above the limit",
                people_exposed="People exposed", wait_min="Waiting per passenger (min)", missed_trains="Missed trains", actions="Actions taken", decision_ms="Decision time (ms)")
@@ -30,7 +30,7 @@ def reduction(d, a, b, col, scen=None, seed=0):
     """How much lower `a` is than `b`, as a share of b, on the same evenings. Runs are resampled in pairs, within scenario."""
     d = d[d.scenario.isin(scen)] if scen is not None else d
     A = d[d.policy == a].set_index(["scenario", "seed", "behaviour"])[col]; B = d[d.policy == b].set_index(["scenario", "seed", "behaviour"])[col]
-    j = pd.concat([A, B], axis=1, keys="ab").dropna(); r = np.random.default_rng(seed); g = [x.values for _, x in j.groupby(level=0)]; bs = []
+    j = pd.concat([A, B], axis=1, keys=["a", "b"]).dropna(); r = np.random.default_rng(seed); g = [x.values for _, x in j.groupby(level=0)]; bs = []
     for _ in range(4000):
         s = [x[r.integers(0, len(x), len(x))] for x in g]; m = np.mean([x.mean(0) for x in s], 0); bs.append(1 - m[0] / max(m[1], 1e-9))
     m = np.mean([x.mean(0) for x in g], 0); return dict(reduction=float(1 - m[0] / max(m[1], 1e-9)), low=float(np.quantile(bs, .025)), high=float(np.quantile(bs, .975)), runs=len(j))
@@ -44,7 +44,7 @@ def dots(ax, rows, colours, xlabel):
 
 
 def colour(p):
-    return {"no_action": "#8a8a8a", "reactive_limit": ORANGE, "reactive_tuned": ORANGE, "oracle_rule": "#8a8a8a", "rl": MAGENTA, "rl_no_forecast": MAGENTA,
+    return {"no_action": "#8a8a8a", "reactive_limit": ORANGE, "reactive_tuned": ORANGE, "oracle_rule": "#8a8a8a", "always_stagger": YELLOW, "stagger_reactive": YELLOW, "stagger_forecast": YELLOW, "rl": MAGENTA, "rl_no_forecast": MAGENTA,
             "search": AQUA, "search_no_uncertainty": AQUA}.get(p, BLUE)
 
 
@@ -74,7 +74,7 @@ def build():
     # head-to-head reductions
     pairs = [("forecast_rule", "reactive_limit"), ("forecast_rule", "reactive_tuned"), ("forecast_at_limit", "reactive_limit"), ("forecast_rule", "forecast_rule_no_uncertainty"), ("oracle_rule", "reactive_limit"),
              ("reactive_limit", "no_action"), ("reactive_tuned", "reactive_limit"), ("forecast_rule", "no_action"), ("search", "reactive_limit"), ("search", "reactive_tuned"), ("search", "forecast_rule"), ("search", "search_no_uncertainty"),
-             ("rl", "reactive_limit"), ("rl", "reactive_tuned"), ("rl", "rl_no_forecast"), ("rl", "forecast_rule"), ("search", "no_action"), ("rl", "no_action")]
+             ("always_stagger", "forecast_rule"), ("stagger_forecast", "stagger_reactive"), ("stagger_forecast", "always_stagger"), ("rl", "always_stagger"), ("search", "always_stagger"), ("search", "rl"), ("rl", "reactive_limit"), ("rl", "reactive_tuned"), ("rl", "rl_no_forecast"), ("rl", "forecast_rule"), ("search", "no_action"), ("rl", "no_action")]
     S["reductions"] = {f"{a} vs {b}": {k: {q: round(v, 4) for q, v in reduction(d, a, b, k, RUSH).items()} for k in ("danger_person_min", "people_exposed", "minutes_over_limit", "objective")} for a, b in pairs if {a, b} <= set(pol)}
     T += ["## Paired comparisons over the six crowded scenarios", "", "How much lower the first policy is than the second on the same evenings. Negative means worse.", "",
           "| Comparison | Person-minutes above limit | People exposed | Minutes above limit |", "|---|---:|---:|---:|"]
@@ -85,15 +85,15 @@ def build():
             r = S["reductions"][k]; T.append(f"| {NAMES[a]} vs {NAMES[b].lower()} | {pc(r['danger_person_min'])} | {pc(r['people_exposed'])} | {pc(r['minutes_over_limit'])} |")
     T.append("")
     # figure: main result per scenario
-    show = [p for p in ("no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "rl", "search", "oracle_rule") if p in pol]
-    fig, ax = plt.subplots(2, 3, figsize=(12, 6.2), sharey=True)
+    show = [p for p in ("no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "always_stagger", "rl", "search", "oracle_rule") if p in pol]
+    fig, ax = plt.subplots(2, 3, figsize=(12.5, 7), sharey=True)
     for a, sc in zip(ax.ravel(), RUSH):
         dots(a, [(NAMES[p], *ci(d[(d.policy == p) & (d.scenario == sc)].danger_person_min)) for p in show], [colour(p) for p in show], "Person-minutes above 4 people/m²"); a.set_title(SCENARIO_LABELS[sc], loc="left", fontsize=10.5)
     fig.tight_layout(rect=(0, 0, 1, .92)); title(fig, "Dangerous crowding by policy and scenario", f"Simulated data, {n} unseen evenings per scenario. Dots are means, lines are 95% confidence intervals."); fig.savefig(F / "main_result.png"); plt.close(fig)
     # figure: what each part adds
     comp = [c for c in (("forecast_rule", "reactive_tuned", "Rule: add the forecast"), ("forecast_rule", "forecast_rule_no_uncertainty", "Rule: add uncertainty"), ("rl", "rl_no_forecast", "RL: add the forecast"),
-                        ("search", "search_no_uncertainty", "Search: add uncertainty"), ("rl", "forecast_rule", "RL instead of the forecast rule"), ("search", "forecast_rule", "Search instead of the forecast rule"), ("search", "rl", "Search instead of RL")) if {c[0], c[1]} <= set(pol)]
-    fig, a = plt.subplots(figsize=(8.5, 3.9)); y = np.arange(len(comp))[::-1]; S["ablation"] = {}
+                        ("search", "search_no_uncertainty", "Search: add uncertainty"), ("rl", "forecast_rule", "RL instead of the forecast rule"), ("search", "forecast_rule", "Search instead of the forecast rule"), ("search", "rl", "Search instead of RL"), ("rl", "always_stagger", "RL instead of the fixed measure"), ("search", "always_stagger", "Search instead of the fixed measure"), ("stagger_forecast", "stagger_reactive", "Forecast, on top of the fixed measure")) if {c[0], c[1]} <= set(pol)]
+    fig, a = plt.subplots(figsize=(8.5, 4.8)); y = np.arange(len(comp))[::-1]; S["ablation"] = {}
     for yi, (p, q, lab) in zip(y, comp):
         r = reduction(d, p, q, "danger_person_min", RUSH); S["ablation"][lab] = {k: round(v, 4) for k, v in r.items()}
         a.plot([r["low"] * 100, r["high"] * 100], [yi, yi], color=colour(p), lw=2); a.plot(r["reduction"] * 100, yi, "o", color=colour(p), ms=8, mec="white", mew=1.5)
@@ -143,11 +143,11 @@ def build():
         T.append("")
     # behaviour shift
     if (RES / "shift.csv").exists():
-        s = pd.read_csv(RES / "shift.csv"); bl = dict(low_compliance="Only 30% follow directions", narrow_stairs="Stairs carry 25% fewer people", more_people="25% more passengers", fast_reaction="People react much faster"); S["shift"] = {}
-        T += ["## Changed passenger behaviour", "", "Person-minutes above the limit when the station behaves differently from what every model was trained on.", "", "| Policy | " + " | ".join(bl.values()) + " |", "|---|" + "---:|" * 4]; P = [p for p in NAMES if p in set(s.policy)]
+        s = pd.read_csv(RES / "shift.csv"); bl = dict(low_compliance="Only 30% follow directions", narrow_stairs="Stairs carry 25% fewer people", more_people="25% more passengers", fast_reaction="People react much faster", ignore_calls="60% ignore coach-by-coach calls"); S["shift"] = {}
+        T += ["## Changed passenger behaviour", "", "Person-minutes above the limit when the station behaves differently from what every model was trained on.", "", "| Policy | " + " | ".join(bl.values()) + " |", "|---|" + "---:|" * len(bl)]; P = [p for p in NAMES if p in set(s.policy)]
         for p in P:
             r = [ci(s[(s.policy == p) & (s.behaviour == b)].danger_person_min) for b in bl]; S["shift"][p] = {b: round(x[0], 1) for b, x in zip(bl, r)}; T.append(f"| {NAMES[p]} | " + " | ".join(f"{m:,.0f} [{lo:,.0f}, {hi:,.0f}]" for m, lo, hi in r) + " |")
-        T.append(""); fig, ax = plt.subplots(1, 4, figsize=(13, 3.4), sharey=True)
+        T.append(""); fig, ax = plt.subplots(1, 5, figsize=(16, 3.6), sharey=True)
         for a, b in zip(ax, bl):
             dots(a, [(NAMES[p], *ci(s[(s.policy == p) & (s.behaviour == b)].danger_person_min)) for p in P], [colour(p) for p in P], "Person-minutes above the limit"); a.set_title(bl[b], loc="left", fontsize=10)
         fig.tight_layout(rect=(0, 0, 1, .88)); title(fig, "When passengers do not behave as assumed"); fig.savefig(F / "behaviour_shift.png"); plt.close(fig)

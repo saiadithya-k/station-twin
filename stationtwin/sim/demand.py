@@ -25,6 +25,7 @@ class Behaviour:
     floor: float = 0.05          # shuffling speed in a packed cell, m/s (assumed)
     staff_gain: float = 0.05     # better use of stair width with staff present (assumed)
     stair_cap: float = 1.0       # stair capacity relative to Weidmann (1993)
+    stagger_comply: float = 1.0  # share who wait for their coach to be called (assumed, optimistic)
     demand: float = 1.0
     late_share: float = 0.10
     slow_share: float = 0.15

@@ -155,7 +155,7 @@ class StationSim:
             nxt, free, st.ix("FORE"), st.ix("GATE"), st.ix("HOLD"), st.ix("CONC"), st.ix("RENT"),
             *[getattr(self, k) for k in self.PAX], *[getattr(self, k) for k in self.TR], self.plat_cell,
             *[getattr(self, k) for k in self.ACC],
-            float(c.entry), c.hold, c.reroute, staff, b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap,
+            float(c.entry), c.hold, c.reroute, staff, b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap, b.stagger_comply,
             limit("danger_density"), limit("warning_density"), limit("holding_density"), STAGGER_S)
 
     # ---- audit and results

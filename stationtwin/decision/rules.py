@@ -78,3 +78,16 @@ class ForecastPlaybook(Playbook):
         i = [j for j, h in enumerate(f.horizons) if h <= self.h]
         q = f.upper if self.unc else f.median
         return np.maximum(ctx.belief.density, q[i].max(0))
+
+
+class Preventive:
+    """Fixed measure: announce platforms coach by coach all evening. Optionally another policy acts on top of it."""
+
+    def __init__(self, inner=None, name="always_stagger"):
+        self.inner, self.name, self.needs_forecast = inner, name, inner is not None and inner.needs_forecast
+
+    def decide(self, ctx):
+        if not ctx.belief.controls.stagger and ctx.shield.check("stagger_on", ctx.belief)[0]:
+            return "stagger_on"
+        a = self.inner.decide(ctx) if self.inner else "noop"
+        return "noop" if a == "stagger_off" else a

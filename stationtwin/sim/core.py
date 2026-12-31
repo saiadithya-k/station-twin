@@ -65,7 +65,7 @@ def advance(nsteps, dt, tstep, ptr,
             # state and accounting
             N, credit, flow, pm_d, pm_w, peak,
             # controls and behaviour
-            entry, hold_on, reroute, staff_fob, comply, react_scale, counter_loss, floor, staff_gain, stair_cap,
+            entry, hold_on, reroute, staff_fob, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply,
             rho_danger, rho_warn, hold_limit, stagger_s):
     nc = kind.shape[0]; npor = pa.shape[0]; ntr = tarr.shape[0]; npax = pcell.shape[0]
     req = np.zeros((npor, 2)); nx = np.zeros(npax, np.int64)
@@ -120,11 +120,11 @@ def advance(nsteps, dt, tstep, ptr,
             else:
                 # what platform does this passenger believe in?
                 if pknown[p] < 0:
-                    if t >= tann[k] + preact[p] * react_scale + tstag_ann[k] * pu[p] * stagger_s:
+                    if t >= tann[k] + preact[p] * react_scale + (tstag_ann[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s:
                         pknown[p] = tplat[k]
                     # people arriving after an announced change already hear the new platform
                 elif pknown[p] != tplat[k] and t >= tchange[k]:
-                    if t >= tchange[k] + preact[p] * react_scale + tstag[k] * pu[p] * stagger_s:
+                    if t >= tchange[k] + preact[p] * react_scale + (tstag[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s:
                         pknown[p] = tplat[k]
                 if pknown[p] >= 0:
                     g = plat_cell[pknown[p], phalf[p]]
