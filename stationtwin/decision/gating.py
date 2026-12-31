@@ -7,6 +7,7 @@ is station entry and the measured zone is the more crowded concourse landing. Tw
 the report: q is a share of full entry instead of people per second, and it is rounded to the three entry levels that
 the safety layer allows. The paper gives no gain values, so gains and target are tuned like every other policy's.
 """
+
 from __future__ import annotations
 
 import numpy as np

@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), NS = "http://www.w3.org/2000/svg";
-let L, S, view = "now", sel = "A1c", timer = null, busy = false, demo = 0;
+let L, S, view = "now", sel = "A1c", timer = null, busy = false;
 const RAMP = [[0, "#eef1f4"], [.5, "#f6ddd3"], [1, "#efb9a6"], [2, "#e08d78"], [3, "#c65650"], [4, "#8f1b22"]];
 const colour = d => { let c = RAMP[0][1]; for (const [t, k] of RAMP) if (d >= t) c = k; return c; };
 const inkOn = d => d >= 3 ? "#fff" : "#15233b";
@@ -23,7 +23,13 @@ async function api(p, body) {
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw Error(typeof d.detail == "string" ? d.detail : "The server did not accept that. Check the scenario and evening number."); }
   return r.json();
 }
-async function run(f) { if (busy) return; busy = true; try { await f(); } catch (e) { stop(); $("#guide").hidden = false; $("#guidetext").textContent = e.message.includes("fetch") ? "The dashboard lost its server. Start it again with: python -m stationtwin.dashboard" : e.message; } finally { busy = false; } }
+function say(text) { const m = $("#message"); m.hidden = !text; m.textContent = text || ""; }
+async function run(f) {
+  if (busy) return; busy = true;
+  try { await f(); say(""); }
+  catch (e) { stop(); say(e instanceof TypeError ? "The dashboard cannot reach its server. If you run it yourself, start it again with: python -m stationtwin.dashboard" : e.message); }
+  finally { busy = false; }
+}
 
 function drawMap() {
   const m = $("#map"); m.innerHTML = "";
@@ -68,14 +74,15 @@ function render() {
   chart($("#zone"), [h[0][0], S.minute + 15], [{ n: "Estimate", p: h, c: "#1f4e8c" }, { n: "Forecast", p: f, c: "#1f4e8c", d: "5 4" }], [[last[0], last[1], last[1]], ...S.forecast.horizons.map((m, j) => [S.minute + m, S.forecast.lower[j][k], S.forecast.upper[j][k]])], S.minute);
   chart($("#versus"), [S.series[0].minute, S.minute], [{ n: "If nobody had acted", p: S.series.map(s => [s.minute, s.shadow_max]), c: "#a15c00", d: "6 4" }, { n: "With your decisions", p: S.series.map(s => [s.minute, s.with_max]), c: "#1f4e8c" }]);
   rec(); lists();
+  const fh = S.forecast_health; $("#healthline").textContent = fh.state == "collecting" ? "Forecast check: collecting data." : `Forecast check: ${pct(fh.inside_band)} of ${fh.checked} recent forecasts held (target 80%)${fh.state == "poor" ? ". Treat forecasts with care." : "."}`;
 }
 function rec() {
   const r = $("#rec"), p = S.pending; r.classList.toggle("idle", !p);
-  if (!p) { r.innerHTML = `<h2>${S.done ? "The evening is over" : "No action needed now"}</h2><p>${S.done ? "Start again to try other decisions on the same evening." : S.platform_change ? `Train ${S.platform_change.train} will change platform. Passengers hear about it in ${S.platform_change.announced_in} min.` : "The twin has tried the allowed actions and none beats leaving things as they are."}</p>${S.blind ? "<p class='no'>Sensors or forecast are unreliable, so only gentle actions are allowed.</p>" : ""}`; return; }
+  if (!p) { r.innerHTML = `<h2>${S.done ? "The evening is over" : "No action needed now"}</h2><p>${S.done ? "Start again to try other decisions on the same evening." : S.platform_change ? `Train ${S.platform_change.train} will change platform. Passengers hear about it in ${S.platform_change.announced_in} min.` : "No zone needs it, or the twins found nothing better than leaving things as they are."}</p>${S.blind ? "<p class='no'>Sensors or forecast are unreliable, so only gentle actions are allowed.</p>" : ""}`; return; }
   const x = p.explanation;
   r.innerHTML = `<h2>${esc(p.label)}</h2><p>${esc(x.text)}</p><table><tr><th>Option, next 15 minutes</th><th class="n">Harm score</th></tr>${p.options.map(o => `<tr class="${o.action == p.action ? "pick" : ""}"><td>${esc(o.label)}</td><td class="n">${o.harm}</td></tr>`).join("")}</table>
   <div class="btns"><button class="primary" id="ok">Approve</button><button id="no">Reject</button></div><div class="src">${x.sources.map(s => `${s.id}: <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>`).join("<br>")}<br>Harm score adds crowding above the limits, missed trains, waiting and disruption. Lower is better.</div>`;
-  $("#ok").onclick = () => run(async () => { S = (await api("approve", { action: p.action })).state; if (demo == 2) guide(3); render(); });
+  $("#ok").onclick = () => run(async () => { S = (await api("approve", { action: p.action })).state; render(); });
   $("#no").onclick = () => run(async () => { S = await api("reject", {}); render(); });
 }
 function lists() {
@@ -87,26 +94,47 @@ function lists() {
   $("#log").innerHTML = S.log.length ? S.log.map(x => `<li>${clock(x.minute)} ${esc(x.label)}<small>${esc(x.who)}${x.detail ? ": " + esc(x.detail) : ""}</small></li>`).join("") : "<li>No decisions yet.</li>";
   const wi = $("#wi"), v = wi.value; wi.innerHTML = L.actions.map(a => `<option value="${a.id}">${esc(a.label)}${S.allowed[a.id] ? "" : " (not allowed now)"}</option>`).join(""); if (v) wi.value = v;
 }
-const TEXT = ["New here? The demo takes about 2 minutes: a full train changes platform at the last moment, and you decide what to do.",
-  "Demo, step 1 of 3. Press Play. The evening runs one minute at a time and stops by itself when the system has a recommendation.",
-  "Demo, step 2 of 3. Read the recommendation on the right, then press Approve or Reject. Press Play again after each decision.",
-  "Demo, step 3 of 3. Keep playing. The lower right chart compares your evening with the same evening if nobody had acted. Try an action under “What if?” at any time."];
-function guide(n) { demo = n; $("#guide").hidden = false; $("#guidetext").textContent = TEXT[n]; $("#demo").style.display = n ? "none" : ""; }
+// ---- guided tour: replays four recorded moments, then hands over to the live evening
+let story = null, beat = -1, live = null, clockId = null, left = 0; const SECONDS = 22;
+const pct = v => `${Math.round(v * 100)}%`, num = v => Math.round(v).toLocaleString("en-IN");
+function caption(b) {
+  const s = b.state, a = story.averages, o = s.without_actions, w = s.with_actions;
+  if (b.key == "problem") return ["1. The problem", `It is ${b.clock} and nobody has acted. ${b.zone} holds ${b.density} people per m², above the danger limit of 4. ${o.exposed.toLocaleString("en-IN")} people have already stood in a zone that full tonight.`];
+  if (b.key == "prediction") return ["2. The prediction", `Back to ${b.clock}, ${b.before} minutes earlier. The system sees only camera counts with real-world error rates. The map shows its forecast for 15 minutes ahead. The chart below shows the range it expects for ${b.zone.startsWith("FOB") ? b.zone : b.zone.toLowerCase()}.`];
+  if (b.key == "decision") return ["3. The decision", `At ${b.clock} it recommends: ${s.pending.label.charAt(0).toLowerCase() + s.pending.label.slice(1)}. It tried the options on three twins of the station, and a safety layer checked them. The operator decides.`];
+  return ["4. The result", `Same evening, recommendations approved: ${num(w.exposed)} people exposed instead of ${num(o.exposed)}. This evening was picked because the effect is clear.` + (a ? ` Over ${a.no_action.evenings} unseen simulated evenings, dangerous crowding fell by ${pct(a.no_action.reduction)} against doing nothing (95% interval ${pct(a.no_action.low)} to ${pct(a.no_action.high)}).` : "")];
+}
+function showBeat(i) {
+  if (i >= story.beats.length) return endTour();
+  beat = Math.max(0, i); const b = story.beats[beat]; left = SECONDS; S = b.state; sel = b.focus; view = b.view;
+  document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("on", x.dataset.view == view));
+  const [h, t] = caption(b); $("#guidehead").textContent = h; $("#guidetext").textContent = t; $("#next").textContent = beat == story.beats.length - 1 ? "Try it yourself" : "Next"; $("#back").disabled = beat == 0;
+  document.body.classList.add("touring"); render(); document.querySelectorAll("#rec button").forEach(x => x.disabled = true); bar();
+}
+const bar = () => $("#bar").style.width = `${100 * (beat + 1 - left / SECONDS) / story.beats.length}%`;
+function runClock(on) { clearInterval(clockId); clockId = on ? setInterval(() => { left -= .25; bar(); if (left <= 0) beat == story.beats.length - 1 ? runClock(false) : showBeat(beat + 1); }, 250) : null; $("#hold").textContent = on ? "Pause" : "Resume"; }
+function nav(tour) { for (const k of ["back", "hold", "next"]) $("#" + k).style.display = tour ? "" : "none"; $("#tour").style.display = tour ? "none" : ""; }
+const startTour = () => run(async () => { stop(); story = story || await api("story"); live = S; nav(true); showBeat(0); runClock(true); });
+function endTour() {
+  runClock(false); beat = -1; S = live; view = "now"; sel = "A1c"; document.body.classList.remove("touring"); nav(false); $("#bar").style.width = 0; $("#tour").textContent = "Watch the tour again";
+  $("#guidehead").textContent = "Your turn"; $("#guidetext").textContent = "Press Play. The evening stops when there is a recommendation, and you approve or reject it. The lower right chart compares your evening with one where nobody acts.";
+  document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("on", x.dataset.view == view)); render();
+}
+function welcome() { nav(false); $("#guidehead").textContent = "Can a forecast keep a station from getting dangerously crowded?"; $("#guidetext").textContent = "This is a simulated railway junction on a festival evening. Watch the tour, or press Play and run the station yourself."; }
+$("#tour").onclick = startTour; $("#next").onclick = () => showBeat(beat + 1); $("#back").onclick = () => showBeat(beat - 1); $("#hold").onclick = () => runClock(!clockId);
 function stop() { clearInterval(timer); timer = null; $("#play").textContent = "Play"; }
-async function tick(n = 1) { await run(async () => { S = await api("step", { minutes: n, auto: $("#auto").checked }); render(); if (S.done) stop(); if (S.pending && !$("#auto").checked) { stop(); if (demo == 1) guide(2); } }); }
+async function tick(n = 1) { await run(async () => { S = await api("step", { minutes: n, auto: $("#auto").checked }); render(); if (S.done) stop(); if (S.pending && !$("#auto").checked) stop(); }); }
 $("#play").onclick = () => { if (timer) return stop(); $("#play").textContent = "Pause"; tick(); timer = setInterval(tick, 700); };
 $("#step1").onclick = () => tick(1); $("#step5").onclick = () => tick(5);
 const start = (sc, seed) => run(async () => { stop(); S = await api("start", { scenario: sc, seed }); $("#scenario").value = sc; $("#seed").value = seed; $("#wiout").innerHTML = ""; render(); });
 $("#restart").onclick = () => start($("#scenario").value, +$("#seed").value);
 $("#scenario").onchange = () => start($("#scenario").value, +$("#seed").value);
-$("#demo").onclick = async () => { await start("platform_change", DEMO_SEED); guide(1); };
-$("#closeguide").onclick = () => { demo = 0; $("#guide").hidden = true; };
+$("#closeguide").onclick = () => { if (beat >= 0) endTour(); $("#guide").hidden = true; };
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { view = b.dataset.view; document.querySelectorAll("[data-view]").forEach(x => x.classList.toggle("on", x == b)); render(); });
 $("#wigo").onclick = () => run(async () => {
   const r = await api("whatif", { action: $("#wi").value }), d = r.with, n = r.without;
-  $("#wiout").innerHTML = `<table><tr><th></th><th class="n">With it</th><th class="n">Without</th></tr><tr><td>Highest density</td><td class="n">${d.peak}</td><td class="n">${n.peak}</td></tr><tr><td>Where</td><td class="n">${esc(d.zone)}</td><td class="n">${esc(n.zone)}</td></tr><tr><td>Person-minutes above the limit</td><td class="n">${d.danger_person_min}</td><td class="n">${n.danger_person_min}</td></tr></table>` +
+  $("#wiout").innerHTML = `<table><tr><th></th><th class="n">With it</th><th class="n">Without</th></tr><tr><td>Highest density (range over twins)</td><td class="n">${d.peak} (${d.low} to ${d.high})</td><td class="n">${n.peak} (${n.low} to ${n.high})</td></tr><tr><td>Where</td><td class="n">${esc(d.zone)}</td><td class="n">${esc(n.zone)}</td></tr><tr><td>Person-minutes above the limit</td><td class="n">${d.danger_person_min}</td><td class="n">${n.danger_person_min}</td></tr></table>` +
     (r.allowed ? `<p><button id="wiok">Do it now</button></p>` : `<p class="no">The safety layer does not allow this now: ${esc(r.reason)}.</p>`);
   const a = $("#wi").value; if (r.allowed) $("#wiok").onclick = () => run(async () => { S = (await api("approve", { action: a })).state; $("#wiout").innerHTML = ""; render(); });
 });
-const DEMO_SEED = 70058;
-(async () => { L = await api("layout"); S = await api("state"); $("#scenario").innerHTML = Object.entries(L.scenarios).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); $("#scenario").value = S.scenario; $("#seed").value = S.seed; $("#models").textContent = `Forecast model: ${L.forecaster.replaceAll("_", " ")}. Explanations: ${L.explainer}.`; drawMap(); guide(0); render(); })();
+(async () => { L = await api("layout"); S = await api("state"); $("#scenario").innerHTML = Object.entries(L.scenarios).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); $("#scenario").value = S.scenario; $("#seed").value = S.seed; $("#models").textContent = `Forecast model: ${L.forecaster.replaceAll("_", " ")}. Explanations: ${L.explainer}.`; drawMap(); welcome(); render(); })();

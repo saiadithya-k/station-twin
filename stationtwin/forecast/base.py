@@ -1,5 +1,7 @@
 """Forecast container and the forecasters that need no training."""
+
 from dataclasses import dataclass
+
 import numpy as np
 
 HORIZONS = (5, 10, 15)
@@ -9,7 +11,8 @@ HORIZONS = (5, 10, 15)
 class Forecast:
     """People/m2 per cell. Entry h is the highest density expected in the five minutes ending h minutes ahead,
     because a short spike on a landing matters even if it is gone at the exact minute h."""
-    lower: np.ndarray        # [3, cells]
+
+    lower: np.ndarray  # [3, cells]
     median: np.ndarray
     upper: np.ndarray
     horizons: tuple = HORIZONS
@@ -26,8 +29,19 @@ def rollout_peaks(sim, minutes=15):
     return sim.run_ahead(minutes)[:3]
 
 
+def member_futures(ctx):
+    """A copy of every twin in the ensemble, ready to run ahead under the controls now in force."""
+    out = []
+    for m in ctx.twin.members:
+        f = m.sim.future_copy(15)
+        f.controls = ctx.belief.controls
+        out.append(f)
+    return out
+
+
 class LastValue:
     """'Nothing will change': the simplest forecast. Bands come from conformal calibration."""
+
     name = "last_value"
 
     def raw(self, ctx):
@@ -35,15 +49,18 @@ class LastValue:
 
 
 class TwinRollout:
-    """Physics forecast: copy the digital twin and let it run."""
+    """Physics forecast: copy every twin in the ensemble and let them run. Their spread is the raw uncertainty."""
+
     name = "twin_rollout"
 
     def raw(self, ctx):
-        return rollout_peaks(ctx.twin.sim.future_copy(15))
+        p = np.array([rollout_peaks(f) for f in member_futures(ctx)])
+        return np.stack([p.min(0), p.mean(0), p.max(0)], -1)
 
 
 class Oracle:
     """Perfect foresight: copies the real station. Impossible in practice, used only as an upper bound."""
+
     name = "oracle"
 
     def __call__(self, ctx):

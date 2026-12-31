@@ -3,18 +3,37 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "stationtwin"
-version = "1.0.0"
+version = "2.0.0"
 description = "Simulated digital twin of a busy Indian railway junction: crowd forecasting and shielded action recommendation"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-dependencies = ["numpy>=1.26","numba>=0.59","pandas>=2.0","pyyaml","scikit-learn>=1.4","lightgbm>=4.0","joblib","matplotlib","fastapi","uvicorn","torch>=2.2","gymnasium>=0.29","stable-baselines3>=2.3","sb3-contrib>=2.3"]
+# runtime only: enough for the simulator, twin, search, shipped forecaster and dashboard (no PyTorch)
+dependencies = ["numpy>=1.26", "scipy>=1.11", "numba>=0.59", "pyyaml>=6", "fastapi>=0.110", "uvicorn>=0.27"]
 [project.optional-dependencies]
-dev = ["pytest","httpx"]
-micro = ["jupedsim>=1.2","shapely"]
-vision = ["pillow","torchvision"]
+experiments = ["pandas>=2.0", "torch>=2.2", "lightgbm>=4.0", "joblib", "matplotlib", "gymnasium>=0.29", "stable-baselines3>=2.3", "sb3-contrib>=2.3"]
+micro = ["jupedsim>=1.2", "shapely"]
+vision = ["torch>=2.2", "pillow"]
+dev = ["pytest", "httpx", "ruff", "black", "mypy", "types-PyYAML"]
+[project.scripts]
+station-twin = "stationtwin.dashboard.__main__:main"
 [tool.setuptools.packages.find]
 include = ["stationtwin*"]
 [tool.setuptools.package-data]
 "stationtwin.dashboard" = ["static/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["training: needs the 'experiments' extra (PyTorch, LightGBM)"]
+[tool.black]
+line-length = 110
+target-version = ["py310"]
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B905", "B023", "E501"]   # B023: closures here are called inside the same loop pass
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = true
+files = ["stationtwin"]

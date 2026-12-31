@@ -1,29 +1,47 @@
 """Trains, passengers and the seven scenarios. All loads and events are simulated."""
+
 import csv
 from dataclasses import dataclass, field, replace
-import numpy as np
-from ..config import ROOT, station_cfg
-from .core import RESERVED, WAITLISTED, ARRIVING, ARRIVING_REAR
 
-T0_MIN = 17 * 60            # simulation clock starts at 17:00
-DURATION_MIN = 240          # and runs to 21:00
-SCENARIOS = ("normal", "festival", "platform_change", "two_trains", "long_delay", "fob_closed", "faulty_sensors")
-SCENARIO_LABELS = dict(normal="Normal evening", festival="Festival rush", platform_change="Late platform change",
-                       two_trains="Two crowded trains together", long_delay="Long delay",
-                       fob_closed="One FOB closed", faulty_sensors="Faulty sensors")
-PLAT_AREA = tuple(station_cfg()["platforms"])          # platform face -> platform area
+import numpy as np
+
+from ..config import ROOT, station_cfg
+from .core import ARRIVING, ARRIVING_REAR, RESERVED, WAITLISTED
+
+T0_MIN = 17 * 60  # simulation clock starts at 17:00
+DURATION_MIN = 240  # and runs to 21:00
+SCENARIOS = (
+    "normal",
+    "festival",
+    "platform_change",
+    "two_trains",
+    "long_delay",
+    "fob_closed",
+    "faulty_sensors",
+)
+SCENARIO_LABELS = dict(
+    normal="Normal evening",
+    festival="Festival rush",
+    platform_change="Late platform change",
+    two_trains="Two crowded trains together",
+    long_delay="Long delay",
+    fob_closed="One FOB closed",
+    faulty_sensors="Faulty sensors",
+)
+PLAT_AREA = tuple(station_cfg()["platforms"])  # platform face -> platform area
 
 
 @dataclass
 class Behaviour:
     """How people behave. The twin always assumes the nominal values; the 'real' station may differ."""
+
     speed: float = 1.0
-    comply: float = 0.7          # share who follow a reroute request (assumed)
+    comply: float = 0.7  # share who follow a reroute request (assumed)
     react_scale: float = 1.0
-    counter_loss: float = 0.15   # capacity lost to balanced two-way flow (assumed)
-    floor: float = 0.05          # shuffling speed in a packed cell, m/s (assumed)
-    staff_gain: float = 0.05     # better use of stair width with staff present (assumed)
-    stair_cap: float = 1.0       # stair capacity relative to Weidmann (1993)
+    counter_loss: float = 0.15  # capacity lost to balanced two-way flow (assumed)
+    floor: float = 0.05  # shuffling speed in a packed cell, m/s (assumed)
+    staff_gain: float = 0.05  # better use of stair width with staff present (assumed)
+    stair_cap: float = 1.0  # stair capacity relative to Weidmann (1993)
     stagger_comply: float = 0.6  # share who wait for their coach to be called (assumed)
     demand: float = 1.0
     late_share: float = 0.10
@@ -58,15 +76,17 @@ def _timetable():
 
 def make_trains(name, seed):
     """The operating plan for one evening. Known to the control room, so the twin shares it."""
-    sp = SPEC[name]; rng = np.random.default_rng([seed, SCENARIOS.index(name), 11])
+    sp = SPEC[name]
+    rng = np.random.default_rng([seed, SCENARIOS.index(name), 11])
     rows = [dict(arr=a, dep=d, big=False) for a, d in _timetable()]
-    for x in np.sort(rng.uniform(70, 200, sp["specials"])):      # festival specials start here
+    for x in np.sort(rng.uniform(70, 200, sp["specials"])):  # festival specials start here
         rows.append(dict(arr=int(x), dep=int(x) + 25, big=True))
     if name == "two_trains":
         t = int(rng.uniform(100, 170))
         rows += [dict(arr=t - 25, dep=t, big=True, pair=0), dict(arr=t - 22, dep=t + 3, big=True, pair=1)]
     rows.sort(key=lambda r: r["arr"])
-    n_plat = len(PLAT_AREA); free = np.full(n_plat, -99)
+    n_plat = len(PLAT_AREA)
+    free = np.full(n_plat, -99)
     for r in rows:
         ok = np.where(free + 6 <= r["arr"])[0]
         if r.get("pair") == 0:
@@ -77,26 +97,48 @@ def make_trains(name, seed):
             ok = [i for i in ok if i > 0] or list(ok)
         if len(ok) == 0:
             ok = [int(np.argmin(free))]
-        r["plat"] = int(rng.choice(ok)); free[r["plat"]] = r["dep"]
+        r["plat"] = int(rng.choice(ok))
+        free[r["plat"]] = r["dep"]
     trains = []
     for r in rows:
         big = 1.5 if r["big"] else 1.0
         total = rng.uniform(550, 1000) * big * sp["demand"]
         wl = sp["waitlist"] * rng.uniform(0.7, 1.3)
-        trains.append(dict(arr=r["arr"], dep=r["dep"], sched_dep=r["dep"], plat=r["plat"], new_plat=-1, change_at=1e6,
-                           decided_at=1e6, reserved=int(total * (1 - wl)), waitlisted=int(total * wl),
-                           spare=int(total * wl * rng.uniform(0.7, 1.1)),
-                           alight=int(rng.uniform(150, 450) * sp["demand"] * (0.3 if r["big"] else 1.0)),
-                           announce=r["arr"] - (10 if r["big"] else 15), big=r["big"]))
+        trains.append(
+            dict(
+                arr=r["arr"],
+                dep=r["dep"],
+                sched_dep=r["dep"],
+                plat=r["plat"],
+                new_plat=-1,
+                change_at=1e6,
+                decided_at=1e6,
+                reserved=int(total * (1 - wl)),
+                waitlisted=int(total * wl),
+                spare=int(total * wl * rng.uniform(0.7, 1.1)),
+                alight=int(rng.uniform(150, 450) * sp["demand"] * (0.3 if r["big"] else 1.0)),
+                announce=r["arr"] - (10 if r["big"] else 15),
+                big=r["big"],
+            )
+        )
     cand = [i for i, x in enumerate(trains) if 85 <= x["dep"] <= 215]
     if name == "platform_change":
         big = [i for i in cand if trains[i]["big"]] or cand
-        k = int(rng.choice(big)); x = trains[k]
-        areas = list(dict.fromkeys(PLAT_AREA)); here = areas.index(PLAT_AREA[x["plat"]])
+        k = int(rng.choice(big))
+        x = trains[k]
+        areas = list(dict.fromkeys(PLAT_AREA))
+        here = areas.index(PLAT_AREA[x["plat"]])
         gap = [abs(areas.index(a) - here) for a in PLAT_AREA]
         far = [i for i in range(n_plat) if gap[i] >= 2] or [i for i in range(n_plat) if gap[i] >= 1]
-        busy = [i for i in far if any(y["plat"] == i and y["arr"] < x["dep"] + 3 and y["dep"] > x["arr"] - 3
-                                      for j, y in enumerate(trains) if j != k)]
+        busy = [
+            i
+            for i in far
+            if any(
+                y["plat"] == i and y["arr"] < x["dep"] + 3 and y["dep"] > x["arr"] - 3
+                for j, y in enumerate(trains)
+                if j != k
+            )
+        ]
         far = [i for i in far if i not in busy] or far
         # people gather on the first platform, then hear of the change shortly before the train comes in
         x["announce"] = x["arr"] - 20
@@ -104,17 +146,26 @@ def make_trains(name, seed):
         x["change_at"] = x["arr"] + float(rng.uniform(-3, 3))
         x["decided_at"] = x["change_at"] - float(rng.uniform(4, 8))
     if name == "long_delay":
-        k = int(rng.choice([i for i in cand if trains[i]["dep"] < 170])); x = trains[k]
+        k = int(rng.choice([i for i in cand if trains[i]["dep"] < 170]))
+        x = trains[k]
         delay = int(rng.uniform(40, 65))
-        x["arr"] += delay; x["dep"] += delay; x["reserved"] = int(x["reserved"] * 1.3)
-        x["waitlisted"] = int(x["waitlisted"] * 1.3); x["delayed"] = delay
+        x["arr"] += delay
+        x["dep"] += delay
+        x["reserved"] = int(x["reserved"] * 1.3)
+        x["waitlisted"] = int(x["waitlisted"] * 1.3)
+        x["delayed"] = delay
     return trains
 
 
 def known_delay(x, minute):
     """What the control room expects about a late train. Delay estimates creep up, as they do in practice."""
-    d = x.get("delayed", 0); due = x["arr"] - d
-    return d if minute >= due + 15 else int(.75 * d) if minute >= due else int(.5 * d) if minute >= due - 25 else 0
+    d = x.get("delayed", 0)
+    due = x["arr"] - d
+    return (
+        d
+        if minute >= due + 15
+        else int(0.75 * d) if minute >= due else int(0.5 * d) if minute >= due - 25 else 0
+    )
 
 
 def make_passengers(trains, seed, beh: Behaviour):
@@ -127,26 +178,35 @@ def make_passengers(trains, seed, beh: Behaviour):
         nonlocal gid
         left = n
         while left > 0:
-            g = min(left, int(rng.choice([1, 2, 3, 4, 5], p=[.40, .25, .15, .12, .08])))
+            g = min(left, int(rng.choice([1, 2, 3, 4, 5], p=[0.40, 0.25, 0.15, 0.12, 0.08])))
             left -= g
             t = when()
             slow = rng.random(g) < beh.slow_share
-            sp = np.where(slow, rng.uniform(.5, .75, g), rng.normal(1.0, .1, g).clip(.75, 1.25)).min() * beh.speed
-            half = int(rng.random() < .5)
-            fob = half if rng.random() < .75 else 1 - half
-            if rng.random() < .25:
-                fob = 0                        # FOB 1 is nearer the main entrance
-            rear = kind < ARRIVING and rng.random() < .08
+            sp = (
+                np.where(slow, rng.uniform(0.5, 0.75, g), rng.normal(1.0, 0.1, g).clip(0.75, 1.25)).min()
+                * beh.speed
+            )
+            half = int(rng.random() < 0.5)
+            fob = half if rng.random() < 0.75 else 1 - half
+            if rng.random() < 0.25:
+                fob = 0  # FOB 1 is nearer the main entrance
+            rear = kind < ARRIVING and rng.random() < 0.08
             comp, u, react = rng.random(), rng.random(), 20 + rng.exponential(45)
-            kd = ARRIVING_REAR if (kind == ARRIVING and trains[k]["plat"] >= 3 and rng.random() < .3) else kind
+            kd = (
+                ARRIVING_REAR
+                if (kind == ARRIVING and trains[k]["plat"] >= 3 and rng.random() < 0.3)
+                else kind
+            )
             for _ in range(g):
-                for key, val in zip(cols, (t, kd, k, half, fob + (2 if rear else 0), comp, u, react, sp, gid)):
+                for key, val in zip(
+                    cols, (t, kd, k, half, fob + (2 if rear else 0), comp, u, react, sp, gid)
+                ):
                     cols[key].append(val)
             gid += 1
 
     for k, x in enumerate(trains):
         dep = x["sched_dep"]
-        noise = float(np.exp(rng.normal(0, .12))) * beh.demand
+        noise = float(np.exp(rng.normal(0, 0.12))) * beh.demand
 
         def when(early):
             def f():
@@ -155,11 +215,13 @@ def make_passengers(trains, seed, beh: Behaviour):
                 else:
                     lead = 15 + rng.gamma(4, early / 4)
                 return max(0.0, dep - lead) * 60 + rng.uniform(0, 60)
+
             return f
+
         add(int(x["reserved"] * noise), k, RESERVED, when(28))
         add(int(x["waitlisted"] * noise), k, WAITLISTED, when(42))
-        r = iter(range(10 ** 9))
-        rate = 6.0                               # people per second off the whole train (assumed)
+        r = iter(range(10**9))
+        rate = 6.0  # people per second off the whole train (assumed)
         add(int(x["alight"] * noise), k, ARRIVING, lambda: x["arr"] * 60 + 15 + next(r) * 2.05 / rate)
     a = {k: np.array(v) for k, v in cols.items()}
     order = np.argsort(a["spawn"], kind="stable")
@@ -169,8 +231,14 @@ def make_passengers(trains, seed, beh: Behaviour):
 def perturbed_behaviour(seed, strength=1.0, **override):
     """The 'real' station never behaves exactly as the twin assumes."""
     r = np.random.default_rng([seed, 33])
-    b = Behaviour(speed=1 + strength * r.uniform(-.08, .08), comply=float(np.clip(.7 + strength * r.uniform(-.2, .2), 0, 1)),
-                  react_scale=1 + strength * r.uniform(-.3, .3), counter_loss=.15 + strength * r.uniform(-.05, .05),
-                  demand=1 + strength * r.uniform(-.12, .12), stair_cap=1 + strength * r.uniform(-.08, .08), slow_share=.15 + strength * r.uniform(-.05, .05),
-                  stagger_comply=float(np.clip(.6 + strength * r.uniform(-.3, .3), 0, 1)))
+    b = Behaviour(
+        speed=1 + strength * r.uniform(-0.08, 0.08),
+        comply=float(np.clip(0.7 + strength * r.uniform(-0.2, 0.2), 0, 1)),
+        react_scale=1 + strength * r.uniform(-0.3, 0.3),
+        counter_loss=0.15 + strength * r.uniform(-0.05, 0.05),
+        demand=1 + strength * r.uniform(-0.12, 0.12),
+        stair_cap=1 + strength * r.uniform(-0.08, 0.08),
+        slow_share=0.15 + strength * r.uniform(-0.05, 0.05),
+        stagger_comply=float(np.clip(0.6 + strength * r.uniform(-0.3, 0.3), 0, 1)),
+    )
     return replace(b, **override)

@@ -1,205 +1,305 @@
-"""Step 9: every table and chart in the README and report.
+"""Every experiment behind the tables and charts.
 
-    python -m stationtwin.experiments            # everything, resumes where it stopped
-    python -m stationtwin.experiments --quick    # 1 run per scenario, to check the pipeline
-    python -m stationtwin.experiments --figures  # only redraw from saved results
+    python -m stationtwin.experiments              all stages; resumes from results/*.csv
+    python -m stationtwin.experiments --quick      two runs per cell, to check the pipeline
+    python -m stationtwin.experiments --figures    only redraw from saved results
 
-Seeds: 2000s tune the thresholds, 40000s are the unseen evaluation runs. Every policy meets the same evenings.
+Evenings: seeds 2000+ tune the policies, 40000+ are the unseen evaluation. Every policy meets the same evenings.
 """
+
+from __future__ import annotations
+
 import argparse
 import json
+import logging
+import os
+import subprocess
+import sys
 import time
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from .config import ROOT, limit
+
+from .config import ROOT
+from .decision.gating import FeedbackGating
 from .decision.loop import Evening
 from .decision.objective import WEIGHTS
 from .decision.rules import ForecastPlaybook, NoAction, Playbook, Preventive
-from .forecast.base import Oracle
-from .sim.demand import SCENARIOS, SCENARIO_LABELS, perturbed_behaviour
+from .sim.demand import SCENARIOS, perturbed_behaviour
 
+log = logging.getLogger("stationtwin.experiments")
 RES = ROOT / "results"
-EVAL, TUNE = 40_000, 2_000
-TRIGGERS = (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)
-F_TRIGGERS = (2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0)
-RUSH = [s for s in SCENARIOS if s != "normal"]
-_cache = {}
+EVAL, TUNE, SENS, STRESS = 40_000, 2_000, 45_000, 47_000
+CROWDED = [s for s in SCENARIOS if s != "normal"]
+ORDERS = ("reroute", "stagger", "gentle")
+_cache: dict = {}
+
+# ---- tuning: 24 settings for each rule-based family, on the same evenings
+GRID = {
+    "reactive": [f"r|{t}|{o}|{h}" for h in (0, 1) for t in (1.5, 2.0, 3.0, 4.0) for o in ORDERS],
+    "forecast": [f"f|{t}|{o}|{h}" for h in (0, 1) for t in (3.0, 4.0, 5.0, 6.0) for o in ORDERS],
+    "gating": [
+        f"g|{t}|{kp}|{ki}|{h}"
+        for h in (0, 1)
+        for t in (1.0, 1.5, 2.0, 3.0)
+        for kp, ki in ((0.2, 0.1), (0.4, 0.2), (0.1, 0.3))
+    ],
+    "search": ["s|2.0|10", "s|2.0|3", "s|2.0|30", "s|3.0|10"],
+}
+MAIN = [
+    "no_action",
+    "reactive_limit",
+    "gating",
+    "reactive_tuned",
+    "forecast_tuned",
+    "habit",
+    "habit_reactive",
+    "habit_forecast",
+    "rl",
+    "search_single",
+    "search",
+    "search_no_forecast",
+    "oracle",
+]
+CONDITIONS: dict[str, dict] = {
+    "nominal": {},
+    "obey_10": dict(stagger_comply=0.1),
+    "obey_all": dict(stagger_comply=1.0),
+    "follow_20": dict(comply=0.2),
+    "stairs_minus_25": dict(stair_cap=0.75),
+    "demand_plus_20": dict(demand=1.2),
+    "react_fast": dict(react_scale=0.4),
+    "counterflow_double": dict(counter_loss=0.30),
+    "camera_error_double": dict(_camera_error=2.0),
+}
+SENS_POLICIES = ["no_action", "reactive_tuned", "forecast_tuned", "habit", "habit_reactive", "rl", "search"]
+SENS_SCENARIOS = ["festival", "platform_change", "long_delay", "fob_closed"]
+STRESS_POLICIES = ["no_action", "habit_reactive", "search"]
+STRESSES: dict[str, dict] = {
+    **{f"demand_{m}": dict(demand=m) for m in (1.0, 1.25, 1.5, 1.75, 2.0)},
+    **{f"cameras_lost_{int(m * 100)}": dict(demand=1.0, _camera_loss=m) for m in (0.3, 0.6, 0.9)},
+    "faulty_and_busy": dict(demand=1.25, _faulty=True),
+    "everything": dict(
+        demand=1.25, _faulty=True, _camera_loss=0.3, stagger_comply=0.2, comply=0.3, stair_cap=0.8
+    ),
+}
 
 
-def forecaster(name="selected"):
-    if name == "oracle":
-        return Oracle()
+def forecaster(name: str = "selected"):
     if name not in _cache:
         from .forecast.models import load
+
         _cache[name] = load(None if name == "selected" else name)
     return _cache[name]
 
 
-def tuned():
+def tuned() -> dict:
     return json.loads((RES / "tuned.json").read_text())
 
 
-def make(policy):
-    """name -> (policy, forecaster)"""
+def parse(spec: str):
+    """Policy described by a tuning string such as r|3.0|stagger|1."""
+    kind, *a = spec.split("|")
+    if kind == "r":
+        p = Playbook(float(a[0]), order=a[1])
+    elif kind == "f":
+        p = ForecastPlaybook(float(a[0]), 5, order=a[1])
+    elif kind == "g":
+        p = FeedbackGating(float(a[0]), float(a[1]), float(a[2]))
+    else:
+        from .decision.search import SearchPolicy
+
+        return SearchPolicy(watch_level=float(a[0]), min_gain=float(a[1]))
+    return Preventive(p) if a[-1] == "1" else p
+
+
+def make(policy: str):
+    """name -> (policy, forecaster or None, evening options)"""
+    fc = forecaster(os.environ.get("STATION_FORECASTER", "selected"))
+    if "|" in policy:
+        return parse(policy), fc if policy[0] in "fs" else None, {}
     if policy == "no_action":
-        return NoAction(), None
+        return NoAction(), None, {}
     if policy == "reactive_limit":
-        return Playbook(4.0), None
-    if policy.startswith("tune_r_"):
-        return Playbook(float(policy[7:])), None
-    if policy.startswith(("tune_f_", "tune_o_", "tune_m_")):
-        t, h = policy[7:].split("_"); return ForecastPlaybook(float(t), int(h), policy[5] != "m"), forecaster("oracle" if policy[5] == "o" else "selected")
-    if policy == "always_stagger":
-        return Preventive(), None
-    t = tuned()
-    if policy == "stagger_reactive":
-        return Preventive(Playbook(t["reactive"]), policy), None
-    if policy == "stagger_forecast":
-        c = t["forecast"]; return Preventive(ForecastPlaybook(c["trigger"], c["horizon"]), policy), forecaster()
-    if policy == "reactive_tuned":
-        return Playbook(t["reactive"]), None
-    if policy == "forecast_at_limit":          # acts when the middle forecast says the limit will be crossed within 10 minutes
-        return ForecastPlaybook(4.0, 10, False, policy), forecaster()
-    if policy in ("forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule"):
-        c = t[dict(oracle_rule="oracle", forecast_rule="forecast").get(policy, "median")]
-        return (ForecastPlaybook(c["trigger"], c["horizon"], policy != "forecast_rule_no_uncertainty", policy),
-                forecaster("oracle" if policy == "oracle_rule" else "selected"))
-    from .decision.search import SearchPolicy
-    if policy == "search":
-        return SearchPolicy(), forecaster()
-    if policy == "search_no_uncertainty":
-        return SearchPolicy(members=1), forecaster()
-    if policy in ("rl", "rl_no_forecast"):
+        return Playbook(4.0), None, {}
+    if policy == "habit":
+        return Preventive(), None, {}
+    t = tuned()["best"]
+    if policy in ("reactive_tuned", "habit_reactive", "gating"):
+        return parse(t[policy]), None, {}
+    if policy in ("forecast_tuned", "habit_forecast"):
+        return parse(t[policy]), fc, {}
+    if policy == "rl":
         if policy not in _cache:
             from .decision.rl import RLPolicy
-            _cache[policy] = RLPolicy(policy, policy == "rl")
-        return _cache[policy], forecaster()
-    raise ValueError(policy)
+
+            _cache[policy] = RLPolicy("rl", True)
+        return _cache[policy], fc, {}
+    if policy.startswith("search") or policy == "oracle":
+        p = parse(t["search"])
+        if policy == "search_no_forecast":
+            p.use_forecast = False
+        if policy == "oracle":
+            p.members, p.perfect = 1, True
+        return p, fc, dict(members=1) if policy == "search_single" else {}
+    raise ValueError(f"Unknown policy {policy}")
 
 
-BEHAVIOURS = dict(
-    nominal={}, low_compliance=dict(comply=.3), narrow_stairs=dict(stair_cap=.75), more_people=dict(demand=1.25),
-    fast_reaction=dict(react_scale=.4),
-    ignore_calls=dict(stagger_comply=.4))
+def objective(m: dict) -> float:
+    return (
+        WEIGHTS["danger"] * m["danger_person_min"]
+        + WEIGHTS["warning"] * m["warning_person_min"]
+        + WEIGHTS["missed"] * m["missed_trains"]
+        + WEIGHTS["waiting"] * m["wait_min"] * m["passengers"]
+        + WEIGHTS["change"] * m["actions"]
+    )
 
 
-def one(policy, sc, seed, behaviour="nominal"):
-    import torch
-    torch.set_num_threads(1)
-    p, f = make(policy)
-    m = Evening(sc, seed, f, perturbed_behaviour(seed, **BEHAVIOURS[behaviour])).run(p)
-    m["objective"] = (WEIGHTS["danger"] * m["danger_person_min"] + WEIGHTS["warning"] * m["warning_person_min"] + WEIGHTS["missed"] * m["missed_trains"]
-                      + WEIGHTS["waiting"] * m["wait_min"] * m["passengers"] + WEIGHTS["change"] * m["actions"])
-    return dict(policy=policy, scenario=sc, seed=seed, behaviour=behaviour, **m)
+def one(policy: str, sc: str, seed: int, condition: str = "nominal", over: dict | None = None) -> dict:
+    p, f, opt = make(policy)
+    over = dict(over or {})
+    opt = opt | {k[1:]: over.pop(k) for k in list(over) if k.startswith("_")}
+    m = Evening(sc, seed, f, perturbed_behaviour(seed, **over), **opt).run(p)
+    return dict(policy=policy, scenario=sc, seed=seed, condition=condition, **m, objective=objective(m))
 
 
-def table(name, policies, scenarios, seeds, behaviours=("nominal",)):
-    """Run what is missing and append to results/<name>.csv."""
-    f = RES / f"{name}.csv"; old = pd.read_csv(f) if f.exists() else pd.DataFrame(columns=["policy", "scenario", "seed", "behaviour"])
-    have = set(zip(old.policy, old.scenario, old.seed, old.behaviour))
-    for p in policies:
-        todo = [(p, s, d, b) for b in behaviours for s in scenarios for d in seeds if (p, s, d, b) not in have]
-        if todo:
-            t = time.time(); R = Parallel(-1)(delayed(one)(*x) for x in todo)
-            old = pd.concat([old, pd.DataFrame(R)], ignore_index=True) if len(old) else pd.DataFrame(R)
-            old.to_csv(f, index=False, float_format="%.4f"); print(name, p, len(todo), "runs", round(time.time() - t), "s", flush=True)
+def table(name: str, jobs: list[tuple]) -> pd.DataFrame:
+    """Run the jobs that are not in results/<name>.csv yet, policy by policy, and append them."""
+    f = RES / f"{name}.csv"
+    old = pd.read_csv(f) if f.exists() else pd.DataFrame(columns=["policy", "scenario", "seed", "condition"])
+    have = set(zip(old.policy, old.scenario, old.seed, old.condition))
+    todo = [j for j in jobs if tuple(j[:4]) not in have]
+    for p in dict.fromkeys(j[0] for j in todo):
+        t, mine = time.time(), [j for j in todo if j[0] == p]
+        new = pd.DataFrame(Parallel(-1)(delayed(one)(*j) for j in mine))
+        old = pd.concat([old, new], ignore_index=True) if len(old) else new
+        old.to_csv(f, index=False, float_format="%.4f")
+        log.info("%s %s: %d runs in %.0f s", name, p, len(mine), time.time() - t)
     return old
 
 
-def tune(n):
-    seeds = range(TUNE, TUNE + n); f = RES / "tuning.csv"
+def tune(n: int) -> None:
     if (RES / "tuned.json").exists():
         return
-    pol = [f"tune_r_{t}" for t in TRIGGERS] + [f"tune_f_{t}_{h}" for t in F_TRIGGERS for h in (5, 10, 15)] + \
-          [f"tune_o_{t}_{h}" for t in TRIGGERS[2:] for h in (10, 15)] + \
-          [f"tune_m_{t}_{h}" for t in TRIGGERS[1:] for h in (10, 15)]
-    d = table("tuning", pol, RUSH, seeds); g = d.groupby("policy").objective.mean()
-    pick = lambda k: min((p for p in g.index if p.startswith(k)), key=lambda p: g[p])
-    th = lambda p: dict(trigger=float(p[7:].split("_")[0]), horizon=int(p.split("_")[-1]))
-    out = dict(reactive=float(pick("tune_r_")[7:]), forecast=th(pick("tune_f_")), oracle=th(pick("tune_o_")), median=th(pick("tune_m_")), runs_per_setting=n * len(RUSH),
-               objective={k: round(float(v), 1) for k, v in g.items()})
-    (RES / "tuned.json").write_text(json.dumps(out, indent=1)); print("tuned", {k: out[k] for k in ("reactive", "forecast", "median", "oracle")})
+    d = table(
+        "tuning",
+        [
+            (p, s, TUNE + i, "nominal")
+            for fam in GRID.values()
+            for p in fam
+            for s in CROWDED
+            for i in range(n)
+        ],
+    )
+    g = d.groupby("policy").objective.mean()
+
+    def best(fam, tail=""):
+        return min((p for p in GRID[fam] if p.endswith(tail)), key=lambda p: g[p])
+
+    out = dict(
+        best=dict(
+            reactive_tuned=best("reactive", "|0"),
+            habit_reactive=best("reactive", "|1"),
+            forecast_tuned=best("forecast", "|0"),
+            habit_forecast=best("forecast", "|1"),
+            gating=best("gating", "|0"),
+            search=best("search"),
+        ),
+        runs_per_setting=n * len(CROWDED),
+        objective={k: round(float(v), 1) for k, v in g.items()},
+    )
+    (RES / "tuned.json").write_text(json.dumps(out, indent=1))
+    log.info("tuned %s", out["best"])
 
 
-# ---- alarms, measured on evenings where nobody acts, so that a prevented crush cannot look like a false alarm
-def alarm_run(fname, sc, seed, level):
-    e = Evening(sc, seed, None if fname == "reactive" else forecaster(fname), perturbed_behaviour(seed), keep=True)
-    p = NoAction()
-    while not e.done:
-        e.minute(p)
-    m = e.real.st.monitored; T = np.array([x["true"][m] for x in e.trace])
-    if fname == "reactive":
-        A = np.array([x["est"][m] for x in e.trace]) >= level
-    else:
-        A = np.array([x["fc"][1 if level == "median" else 2][:, m].max(0) for x in e.trace]) >= limit("danger_density")
-    D = T >= limit("danger_density"); ev = []
-    for c in range(D.shape[1]):
-        t = np.where(D[:, c])[0]
-        for i in t:                                            # an event starts after 10 quiet minutes
-            if not D[max(0, i - 10):i, c].any():
-                a = np.where(A[max(0, i - 16):i + 1, c])[0]
-                # lead = minutes since the alarm came on and stayed on (gaps up to 2 minutes allowed)
-                lead = np.nan
-                if len(a):
-                    k = len(a) - 1; hi = i - max(0, i - 16)
-                    if hi - a[k] <= 2:
-                        while k > 0 and a[k] - a[k - 1] <= 3:
-                            k -= 1
-                        lead = hi - a[k]
-                ev.append(lead)
-    # alarm episodes with no danger in the following 16 minutes in that zone
-    fa = n = 0
-    for c in range(A.shape[1]):
-        t = np.where(A[:, c])[0]; starts = [i for k, i in enumerate(t) if k == 0 or i - t[k - 1] > 5]
-        for s in starts:
-            n += 1; fa += not D[s:s + 17, c].any()
-    ev = np.array(ev, float)
-    return dict(alarm=f"{fname}:{level}", scenario=sc, seed=seed, events=len(ev), missed=int(np.isnan(ev).sum() + (ev == 0).sum()),
-                lead_sum=float(np.nansum(ev)), lead_n=int((ev > 0).sum()), alarms=n, false_alarms=int(fa))
-
-
-def alarms(n):
-    f = RES / "alarms.csv"
-    if f.exists():
-        return
-    jobs = [(a, sc, EVAL + i, l) for a, l in (("reactive", 4.0), ("reactive", 3.0), ("reactive", 2.0), ("last_value", "upper"), ("twin_rollout", "upper"),
-                                              ("gradient_boosting", "upper"), ("gnn", "upper"), ("gradient_boosting", "median"), ("gnn", "median"))
-            for sc in RUSH for i in range(n)]
-    pd.DataFrame(Parallel(-1)(delayed(alarm_run)(*j) for j in jobs)).to_csv(f, index=False); print("alarms done", flush=True)
-
-
-def sensors(n):
-    """Step 6: does the estimate beat the raw reading?"""
+def estimation(n: int) -> None:
+    """Does the twin's estimate beat the camera counts, and does the ensemble beat a single twin?"""
     f = RES / "estimation.csv"
     if f.exists():
         return
 
-    def run(sc, seed):
-        e = Evening(sc, seed, None, perturbed_behaviour(seed), keep=True)
-        while not e.done:
-            e.minute(NoAction())
-        m = e.real.st.monitored; T, E, R = (np.array([x[k][m] for x in e.trace]) for k in ("true", "est", "raw")); d = T >= 2
-        return dict(scenario=sc, seed=seed, raw=np.abs(R - T).mean(), est=np.abs(E - T).mean(),
-                    raw_dense=np.abs(R - T)[d].mean() if d.any() else np.nan, est_dense=np.abs(E - T)[d].mean() if d.any() else np.nan)
-    pd.DataFrame(Parallel(-1)(delayed(run)(s, EVAL + i) for s in SCENARIOS for i in range(n))).to_csv(f, index=False, float_format="%.5f")
+    def run(sc: str, seed: int, members: int) -> dict:
+        e = Evening(sc, seed, None, perturbed_behaviour(seed), keep=True, members=members)
+        e.run(NoAction())
+        m = e.real.st.monitored
+        t, est, raw = (np.array([x[k][m] for x in e.trace]) for k in ("true", "est", "raw"))
+        d = t >= 2
+        return dict(
+            scenario=sc,
+            seed=seed,
+            members=members,
+            raw=np.abs(raw - t).mean(),
+            est=np.abs(est - t).mean(),
+            dense_cells=int(d.sum()),
+            raw_dense=np.abs(raw - t)[d].sum(),
+            est_dense=np.abs(est - t)[d].sum(),
+        )
+
+    pd.DataFrame(
+        Parallel(-1)(delayed(run)(s, EVAL + i, k) for k in (1, 3) for s in SCENARIOS for i in range(n))
+    ).to_csv(f, index=False, float_format="%.5f")
 
 
-MAIN = ["no_action", "reactive_limit", "reactive_tuned", "forecast_at_limit", "forecast_rule", "forecast_rule_no_uncertainty", "oracle_rule",
-        "rl", "rl_no_forecast", "always_stagger", "stagger_reactive", "stagger_forecast", "search", "search_no_uncertainty"]
-SHIFT = ["no_action", "reactive_limit", "reactive_tuned", "forecast_rule", "always_stagger", "rl", "search"]
+def large_station(n: int) -> None:
+    """The same code on a 10-platform station, in its own process because the layout is fixed at start-up."""
+    if (RES / "large.csv").exists() or os.environ.get("STATION_FILE"):
+        return
+    env = dict(os.environ, STATION_FILE="configs/station_large.yaml", STATION_FORECASTER="twin_rollout")
+    code = (
+        f"import logging; logging.basicConfig(level='INFO'); from pathlib import Path; from stationtwin import experiments as x; x.RES = Path(r'{RES}'); "
+        f"x.table('large', [(p, s, x.STRESS + i, 'nominal') for p in x.STRESS_POLICIES for s in ('festival', 'platform_change') for i in range({n})])"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True, env=env)
+
+
+def main() -> None:
+    global RES
+    a = argparse.ArgumentParser()
+    a.add_argument("--quick", action="store_true")
+    a.add_argument("--figures", action="store_true")
+    a.add_argument("--runs", type=int, default=40)
+    a.add_argument("--stage", choices=("all", "tune"), default="all")
+    a = a.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    from . import report
+
+    n = a.runs
+    if a.quick:
+        n, src = 2, RES / "tuned.json"
+        RES = report.RES = Path(ROOT / "results/quick")
+        RES.mkdir(parents=True, exist_ok=True)
+        (RES / "tuned.json").write_text(src.read_text())
+    if not a.figures:
+        tune(8)
+        if a.stage == "tune":
+            return
+        estimation(max(2, n // 2))
+        table("main", [(p, s, EVAL + i, "nominal") for p in MAIN for s in SCENARIOS for i in range(n)])
+        table(
+            "sensitivity",
+            [
+                (p, s, SENS + i, c, o)
+                for p in SENS_POLICIES
+                for c, o in CONDITIONS.items()
+                for s in SENS_SCENARIOS
+                for i in range(max(1, n // 4))
+            ],
+        )
+        table(
+            "stress",
+            [
+                (p, s, STRESS + i, c, o)
+                for p in STRESS_POLICIES
+                for c, o in STRESSES.items()
+                for s in ("festival", "fob_closed")
+                for i in range(max(1, n // 5))
+            ],
+        )
+        large_station(max(1, n // 5))
+    report.build()
+
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--quick", action="store_true"); a.add_argument("--figures", action="store_true")
-    a.add_argument("--runs", type=int, default=30); a = a.parse_args()
-    from . import report
-    if a.quick:
-        RES = report.RES = ROOT / "results/quick"; RES.mkdir(parents=True, exist_ok=True)
-        (RES / "tuned.json").write_text((ROOT / "results/tuned.json").read_text())
-        a.runs = 1
-    n = a.runs
-    if not a.figures:
-        sensors(n); tune(8); alarms(n)
-        table("main", MAIN, SCENARIOS, range(EVAL, EVAL + n))
-        table("shift", SHIFT, RUSH[:5], range(EVAL + 500, EVAL + 500 + max(1, n // 3)), [b for b in BEHAVIOURS if b != "nominal"])
-    report.build()
+    main()

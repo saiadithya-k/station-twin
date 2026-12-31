@@ -1,6 +1,9 @@
 """Baselines and the forecast-triggered rule. The reactive rule and the forecast rule run the *same* playbook with
-the same tuning; the only difference is which density they look at. That isolates the value of the forecast."""
+the same tuning; the only difference is which density they look at. That isolates the value of the forecast.
+"""
+
 import numpy as np
+
 from ..safety.actions import apply
 from ..sim.station import build_station
 
@@ -15,24 +18,31 @@ class NoAction:
 
 class Playbook:
     """Threshold rule. `signal(ctx)` returns the density per cell that is compared with the trigger level."""
+
     needs_forecast = False
 
     def __init__(self, trigger=4.0, release_gap=1.5, name="reactive_limit", order="reroute"):
-        self.order = order                 # "reroute" first, "stagger" first, or "gentle" (no rerouting, no entry pause)
+        self.order = order  # "reroute" first, "stagger" first, or "gentle" (no rerouting, no entry pause)
         self.on, self.off, self.name = trigger, max(0.5, trigger - release_gap), name
         self.quiet = 0
-        st = build_station(); self.st = st
+        st = build_station()
+        self.st = st
         self.watch = st.monitored
 
     def signal(self, ctx):
         return ctx.belief.density
 
     def candidates(self, cell, ctx):
-        st = self.st; k = int(st.fob[cell]); c = ctx.belief.controls
+        st = self.st
+        k = int(st.fob[cell])
         if k:
             o = 3 - k
             conc = st.names[cell].endswith("c")
-            first = ["stagger_on", f"reroute_fob{o}"] if ctx.belief.pending_change else [f"reroute_fob{o}", "stagger_on"]
+            first = (
+                ["stagger_on", f"reroute_fob{o}"]
+                if ctx.belief.pending_change
+                else [f"reroute_fob{o}", "stagger_on"]
+            )
             out = first + [f"staff_fob{k}", "hold_on"]
             if ctx.belief.pending_change:
                 out.insert(0, "ask_keep_platform")
@@ -49,11 +59,14 @@ class Playbook:
         if self.order == "gentle":
             actions = [a for a in actions if not a.startswith("reroute") and a != "entry_pause"]
         if self.order in ("stagger", "gentle"):
-            actions = [a for a in ("ask_keep_platform", "stagger_on") if a in actions] + [a for a in actions if a not in ("ask_keep_platform", "stagger_on")]
+            actions = [a for a in ("ask_keep_platform", "stagger_on") if a in actions] + [
+                a for a in actions if a not in ("ask_keep_platform", "stagger_on")
+            ]
         return actions
 
     def decide(self, ctx):
-        s = self.signal(ctx); b = ctx.belief
+        s = self.signal(ctx)
+        b = ctx.belief
         order = self.watch[np.argsort(-s[self.watch])]
         hot = [c for c in order if s[c] >= self.on]
         if hot:
@@ -61,7 +74,7 @@ class Playbook:
             for cell in hot[:3]:
                 for a in self.candidates(cell, ctx):
                     if a == "entry_slow" and b.controls.entry < 1:
-                        continue                       # never relax entry while something is crowded
+                        continue  # never relax entry while something is crowded
                     if ctx.shield.check(a, b)[0]:
                         return a
             return "noop"
@@ -75,6 +88,7 @@ class Playbook:
 
 class ForecastPlaybook(Playbook):
     """Same playbook, triggered by the forecast instead of by the present."""
+
     needs_forecast = True
 
     def __init__(self, trigger=4.0, horizon=10, use_uncertainty=True, name="forecast_rule", **kw):

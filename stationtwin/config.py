@@ -1,7 +1,9 @@
 """Loads configuration. Every limit carries its source and a cited/assumed label."""
-from functools import lru_cache
+
 import os
+from functools import lru_cache
 from pathlib import Path
+
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent

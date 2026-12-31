@@ -19,7 +19,12 @@
     <label class="check"><input id="auto" type="checkbox"> Approve automatically</label>
   </div>
 </header>
-<div id="guide" class="guide"><p id="guidetext"></p><button id="demo" class="primary">Start the platform change demo</button><button id="closeguide" class="plain">Close</button></div>
+<div id="guide" class="guide">
+  <div class="guidebody"><h2 id="guidehead"></h2><p id="guidetext"></p></div>
+  <div class="guidenav"><button id="tour" class="primary">Watch the 90-second tour</button><button id="back">Back</button><button id="hold">Pause</button><button id="next" class="primary">Next</button><button id="closeguide" class="plain">Close</button></div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+</div>
+<div id="message" class="message" role="alert" hidden></div>
 <main>
   <section class="mapwrap" aria-label="Station map">
     <div class="maphead">
@@ -40,13 +45,13 @@
   <aside>
     <section id="rec" class="rec" aria-live="polite"></section>
     <section><h2>Alerts</h2><ul id="alerts" class="alerts"></ul></section>
-    <section><h2>What if?</h2>
-      <p class="hint">Tries one action on the twin for the next 15 minutes. Nothing changes in the station.</p>
+    <section id="whatif"><h2>What if?</h2>
+      <p class="hint">Tries one action on the three twins for the next 15 minutes. Nothing changes in the station.</p>
       <div class="try"><select id="wi"></select><button id="wigo">Try it</button></div><div id="wiout"></div></section>
-    <section><h2>Tonight so far</h2><table id="score"></table></section>
+    <section id="scorebox"><h2>Tonight so far</h2><table id="score"></table></section>
   </aside>
 </main>
-<footer>Research prototype. It is not certified for safety and must not be used to run a real station. Limits marked "assumed" are listed in configs/limits.yaml. <span id="models"></span></footer>
+<footer><span id="healthline"></span> Research prototype. It is not certified for safety and must not be used to run a real station. Limits marked "assumed" are listed in configs/limits.yaml. <span id="models"></span></footer>
 <div id="tip" role="tooltip"></div>
 <script src="/static/app.js"></script>
 </body>

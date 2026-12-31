@@ -5,6 +5,7 @@ passenger walks through a cell at the speed given by that cell's density, then q
 is limited by width, stair/level capacity, counterflow and crowding downstream. That keeps a 4 hour evening
 to a fraction of a second.
 """
+
 import numpy as np
 from numba import njit
 
@@ -20,7 +21,7 @@ RHO_JAM = 5.4
 LEVEL = (1.34, 1.913)
 STAIR_UP = (0.610, 3.722)
 STAIR_DOWN = (0.694, 3.802)
-RHO_HARD = 6.5     # nobody can enter a cell above this (assumed)
+RHO_HARD = 6.5  # nobody can enter a cell above this (assumed)
 SUPPLY_FLOOR = 0.2  # flow through a packed crowd never drops to zero: people still filter past (assumed)
 SUPPLY_JOIN = 0.05  # few people choose to join a packed crowd (assumed)
 
@@ -54,24 +55,99 @@ def _supply(rho, v0, g, jmax, rc, floor):
 
 
 @njit(cache=True)
-def advance(nsteps, dt, tstep, ptr,
-            # station
-            kind, area, length, fob, pa, pb, pw, pid, nxt, nxt_free, fore, gate, hold, conc, rent,
-            # passengers
-            pcell, pdist, pwait, pstat, pout, pkind, ptrain, phalf, pvar, pcomp, pu, preact, pspawn, pspeed,
-            pexp, ptq, pth, pknown, ptend,
-            # trains
-            tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell,
-            # state and accounting
-            N, credit, flow, share, pm_d, pm_w, peak,
-            # controls and behaviour
-            entry, hold_on, reroute, staff_fob, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply,
-            rho_danger, rho_warn, hold_limit, stagger_s):
-    nc = kind.shape[0]; npor = pa.shape[0]; ntr = tarr.shape[0]; npax = pcell.shape[0]
-    req = np.zeros((npor, 2)); nx = np.zeros(npax, np.int64)
-    rho = np.zeros(nc); vlev = np.zeros(nc); vup = np.zeros(nc); vdn = np.zeros(nc); sup = np.zeros(nc)
-    allow = np.zeros((npor, 2)); bcred = np.zeros((ntr, 2))
-    for s in range(nsteps):
+def advance(
+    nsteps,
+    dt,
+    tstep,
+    ptr,
+    # station
+    kind,
+    area,
+    length,
+    fob,
+    pa,
+    pb,
+    pw,
+    pid,
+    nxt,
+    nxt_free,
+    fore,
+    gate,
+    hold,
+    conc,
+    rent,
+    # passengers
+    pcell,
+    pdist,
+    pwait,
+    pstat,
+    pout,
+    pkind,
+    ptrain,
+    phalf,
+    pvar,
+    pcomp,
+    pu,
+    preact,
+    pspawn,
+    pspeed,
+    pexp,
+    ptq,
+    pth,
+    pknown,
+    ptend,
+    # trains
+    tplat,
+    tplat_new,
+    tchange,
+    tann,
+    tarr,
+    tdep,
+    tspare,
+    tstag,
+    tstag_ann,
+    tboard_l,
+    tboard_r,
+    plat_cell,
+    # state and accounting
+    N,
+    credit,
+    flow,
+    share,
+    pm_d,
+    pm_w,
+    peak,
+    # controls and behaviour
+    entry,
+    hold_on,
+    reroute,
+    staff_fob,
+    comply,
+    react_scale,
+    counter_loss,
+    floor,
+    staff_gain,
+    stair_cap,
+    stagger_comply,
+    rho_danger,
+    rho_warn,
+    hold_limit,
+    stagger_s,
+):
+    nc = kind.shape[0]
+    npor = pa.shape[0]
+    ntr = tarr.shape[0]
+    npax = pcell.shape[0]
+    req = np.zeros((npor, 2))
+    nx = np.zeros(npax, np.int64)
+    rho = np.zeros(nc)
+    vlev = np.zeros(nc)
+    vup = np.zeros(nc)
+    vdn = np.zeros(nc)
+    sup = np.zeros(nc)
+    allow = np.zeros((npor, 2))
+    bcred = np.zeros((ntr, 2))
+    for _s in range(nsteps):
         t = tstep * dt
         # spawning, in time order
         while ptr < npax and pspawn[ptr] <= t:
@@ -79,16 +155,22 @@ def advance(nsteps, dt, tstep, ptr,
             c = fore
             if pkind[p] >= ARRIVING:
                 c = plat_cell[tplat[ptrain[p]], phalf[p]]
-            elif pvar[p] >= 2:            # rear entrance user
+            elif pvar[p] >= 2:  # rear entrance user
                 c = rent
             if pvar[p] >= 2:
                 pvar[p] -= 2
-            pcell[p] = c; pdist[p] = length[c] * (0.3 + 0.7 * pu[p]); pwait[p] = 0
-            pstat[p] = INSIDE; N[c] += 1; ptr += 1
+            pcell[p] = c
+            pdist[p] = length[c] * (0.3 + 0.7 * pu[p])
+            pwait[p] = 0
+            pstat[p] = INSIDE
+            N[c] += 1
+            ptr += 1
         for c in range(nc):
-            r = N[c] / area[c]; rho[c] = r
+            r = N[c] / area[c]
+            rho[c] = r
             if kind[c] == 2:
-                vup[c] = walk_speed(r, 0.610, 3.722, floor); vdn[c] = walk_speed(r, 0.694, 3.802, floor)
+                vup[c] = walk_speed(r, 0.610, 3.722, floor)
+                vdn[c] = walk_speed(r, 0.694, 3.802, floor)
                 sup[c] = _supply(r, 0.610, 3.722, J_UP, RC_UP, floor)
             else:
                 vlev[c] = walk_speed(r, 1.34, 1.913, floor)
@@ -105,10 +187,12 @@ def advance(nsteps, dt, tstep, ptr,
         for p in range(ptr):
             if pstat[p] != INSIDE:
                 continue
-            c = pcell[p]; k = ptrain[p]; g = 0
+            c = pcell[p]
+            k = ptrain[p]
+            g = 0
             if rho[c] >= rho_danger:
                 pexp[p] = 1
-            if pwait[p] == 1 and tstep % 3 != 0:      # people standing still look up every 15 s, not every 5 s
+            if pwait[p] == 1 and tstep % 3 != 0:  # people standing still look up every 15 s, not every 5 s
                 if c == hold:
                     pth[p] += dt
                 continue
@@ -124,11 +208,21 @@ def advance(nsteps, dt, tstep, ptr,
             else:
                 # what platform does this passenger believe in?
                 if pknown[p] < 0:
-                    if t >= tann[k] + preact[p] * react_scale + (tstag_ann[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s:
+                    if (
+                        t
+                        >= tann[k]
+                        + preact[p] * react_scale
+                        + (tstag_ann[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s
+                    ):
                         pknown[p] = tplat[k]
                     # people arriving after an announced change already hear the new platform
                 elif pknown[p] != tplat[k] and t >= tchange[k]:
-                    if t >= tchange[k] + preact[p] * react_scale + (tstag[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s:
+                    if (
+                        t
+                        >= tchange[k]
+                        + preact[p] * react_scale
+                        + (tstag[k] if pcomp[p] < stagger_comply else 0.0) * pu[p] * stagger_s
+                    ):
                         pknown[p] = tplat[k]
                 if pknown[p] >= 0:
                     g = plat_cell[pknown[p], phalf[p]]
@@ -143,14 +237,17 @@ def advance(nsteps, dt, tstep, ptr,
             if c == g:
                 if c == 0 or c == 1:
                     continue
-                pwait[p] = 1; pdist[p] = 0
+                pwait[p] = 1
+                pdist[p] = 0
                 nx[p] = -1
                 continue
-            if pwait[p] == 1:             # was standing still, now has to cross part of the zone
-                pwait[p] = 0; pdist[p] = 0.5 * length[c] * (0.4 + 1.2 * pu[p])
+            if pwait[p] == 1:  # was standing still, now has to cross part of the zone
+                pwait[p] = 0
+                pdist[p] = 0.5 * length[c] * (0.4 + 1.2 * pu[p])
             v = pvar[p]
             if reroute > 0 and fob[c] == 0 and pcomp[p] < comply:
-                v = reroute - 1; pvar[p] = v
+                v = reroute - 1
+                pvar[p] = v
             n = nxt[v, g, c]
             if n < 0:
                 n = nxt_free[v, g, c]
@@ -172,52 +269,72 @@ def advance(nsteps, dt, tstep, ptr,
                 req[q, 0 if pa[q] == c else 1] += 1
         # portal capacity this step
         for q in range(npor):
-            r0 = req[q, 0]; r1 = req[q, 1]
+            r0 = req[q, 0]
+            r1 = req[q, 1]
             if r0 + r1 == 0:
-                credit[q, 0] = 0; credit[q, 1] = 0; share[q, 0] = 1; share[q, 1] = 1
+                credit[q, 0] = 0
+                credit[q, 1] = 0
+                share[q, 0] = 1
+                share[q, 1] = 1
                 continue
-            a = pa[q]; b = pb[q]
+            a = pa[q]
+            b = pb[q]
             st_ = kind[a] == 2 or kind[b] == 2
             j = J_LEVEL
             if st_:
                 j = J_UP * stair_cap
-            f0 = r0 / (r0 + r1); share[q, 0] = f0; share[q, 1] = 1 - f0
+            f0 = r0 / (r0 + r1)
+            share[q, 0] = f0
+            share[q, 1] = 1 - f0
             eff = 1.0
             if fob[a] > 0 or fob[b] > 0:
                 loss = counter_loss
                 if staff_fob > 0 and (fob[a] == staff_fob or fob[b] == staff_fob):
-                    loss *= 0.4; eff += staff_gain
+                    loss *= 0.4
+                    eff += staff_gain
                 # counterflow anywhere on the shared stair or deck costs capacity
                 eff *= 1 - loss * 4 * f0 * (1 - f0)
             cap = pw[q] * j * dt * eff
             if (a == fore or a == hold) and b == gate:
-                c0 = cap * f0 * entry; c1 = cap * (1 - f0)
-            elif a == rent:              # the rear entrance follows the same entry order
-                c0 = cap * f0 * entry; c1 = cap * (1 - f0)
+                c0 = cap * f0 * entry
+                c1 = cap * (1 - f0)
+            elif a == rent:  # the rear entrance follows the same entry order
+                c0 = cap * f0 * entry
+                c1 = cap * (1 - f0)
             else:
-                c0 = cap * f0; c1 = cap * (1 - f0)
+                c0 = cap * f0
+                c1 = cap * (1 - f0)
             # people already on stairs or a deck are pushed through; people outside mostly stop joining
             c0 *= max(sup[b], SUPPLY_FLOOR if kind[a] == 2 or kind[a] == 3 else SUPPLY_JOIN)
             c1 *= max(sup[a], SUPPLY_FLOOR if kind[b] == 2 or kind[b] == 3 else SUPPLY_JOIN)
-            allow[q, 0] = min(credit[q, 0] + c0, c0 + 1); allow[q, 1] = min(credit[q, 1] + c1, c1 + 1)
+            allow[q, 0] = min(credit[q, 0] + c0, c0 + 1)
+            allow[q, 1] = min(credit[q, 1] + c1, c1 + 1)
         # moves
         for p in range(ptr):
             if pdist[p] > 0 or pwait[p] == 1 or pstat[p] != INSIDE:
                 continue
-            c = pcell[p]; n = nx[p]
+            c = pcell[p]
+            n = nx[p]
             if n < 0:
                 continue
-            q = pid[c, n]; d = 0 if pa[q] == c else 1
+            q = pid[c, n]
+            d = 0 if pa[q] == c else 1
             if allow[q, d] >= 1 and N[n] < RHO_HARD * area[n]:
-                allow[q, d] -= 1; flow[q, d] += 1
-                N[c] -= 1; N[n] += 1; pcell[p] = n; pdist[p] = length[n] + max(pdist[p], -2.0)
+                allow[q, d] -= 1
+                flow[q, d] += 1
+                N[c] -= 1
+                N[n] += 1
+                pcell[p] = n
+                pdist[p] = length[n] + max(pdist[p], -2.0)
                 if kind[n] == 0:
-                    pstat[p] = EXITED; ptend[p] = t
+                    pstat[p] = EXITED
+                    ptend[p] = t
             else:
                 ptq[p] += dt
         for q in range(npor):
             if req[q, 0] + req[q, 1] > 0:
-                credit[q, 0] = allow[q, 0]; credit[q, 1] = allow[q, 1]
+                credit[q, 0] = allow[q, 0]
+                credit[q, 1] = allow[q, 1]
         # boarding: alighting passengers come first, reserved passengers always have a place
         for k in range(ntr):
             if t >= tarr[k] + 60 and t < tdep[k]:
@@ -241,25 +358,178 @@ def advance(nsteps, dt, tstep, ptr,
                 bcred[k, phalf[p]] -= 1
                 if pkind[p] == WAITLISTED:
                     tspare[k] -= 1
-                pstat[p] = BOARDED; ptend[p] = t; N[pcell[p]] -= 1; tboard_l[k] += 1
+                pstat[p] = BOARDED
+                ptend[p] = t
+                N[pcell[p]] -= 1
+                tboard_l[k] += 1
         # platform changes take effect for the public at tchange
         for k in range(ntr):
             if tplat_new[k] >= 0 and t >= tchange[k]:
-                tplat[k] = tplat_new[k]; tplat_new[k] = -1
+                tplat[k] = tplat_new[k]
+                tplat_new[k] = -1
         tstep += 1
     return tstep, ptr
 
 
 @njit(cache=True)
-def rollout(minutes, steps, end_step, staff_fob, staff_from, peaks,
-            dt, tstep, ptr, kind, area, length, fob, pa, pb, pw, pid, nxt, nxt_free, fore, gate, hold, conc, rent, pcell, pdist, pwait, pstat, pout, pkind, ptrain, phalf, pvar, pcomp, pu, preact, pspawn, pspeed, pexp, ptq, pth, pknown, ptend, tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell, N, credit, flow, share, pm_d, pm_w, peak, entry, hold_on, reroute, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply, rho_danger, rho_warn, hold_limit, stagger_s):
+def rollout(
+    minutes,
+    steps,
+    end_step,
+    staff_fob,
+    staff_from,
+    peaks,
+    dt,
+    tstep,
+    ptr,
+    kind,
+    area,
+    length,
+    fob,
+    pa,
+    pb,
+    pw,
+    pid,
+    nxt,
+    nxt_free,
+    fore,
+    gate,
+    hold,
+    conc,
+    rent,
+    pcell,
+    pdist,
+    pwait,
+    pstat,
+    pout,
+    pkind,
+    ptrain,
+    phalf,
+    pvar,
+    pcomp,
+    pu,
+    preact,
+    pspawn,
+    pspeed,
+    pexp,
+    ptq,
+    pth,
+    pknown,
+    ptend,
+    tplat,
+    tplat_new,
+    tchange,
+    tann,
+    tarr,
+    tdep,
+    tspare,
+    tstag,
+    tstag_ann,
+    tboard_l,
+    tboard_r,
+    plat_cell,
+    N,
+    credit,
+    flow,
+    share,
+    pm_d,
+    pm_w,
+    peak,
+    entry,
+    hold_on,
+    reroute,
+    comply,
+    react_scale,
+    counter_loss,
+    floor,
+    staff_gain,
+    stair_cap,
+    stagger_comply,
+    rho_danger,
+    rho_warn,
+    hold_limit,
+    stagger_s,
+):
     """Run whole minutes in one compiled call and record the highest density in each five-minute window.
     Same dynamics as calling `advance` minute by minute; used for forecasting and search."""
     for m in range(minutes):
         if tstep >= end_step:
             break
         staff = staff_fob if tstep >= staff_from else 0
-        tstep, ptr = advance(steps, dt, tstep, ptr, kind, area, length, fob, pa, pb, pw, pid, nxt, nxt_free, fore, gate, hold, conc, rent, pcell, pdist, pwait, pstat, pout, pkind, ptrain, phalf, pvar, pcomp, pu, preact, pspawn, pspeed, pexp, ptq, pth, pknown, ptend, tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell, N, credit, flow, share, pm_d, pm_w, peak, entry, hold_on, reroute, staff, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply, rho_danger, rho_warn, hold_limit, stagger_s)
+        tstep, ptr = advance(
+            steps,
+            dt,
+            tstep,
+            ptr,
+            kind,
+            area,
+            length,
+            fob,
+            pa,
+            pb,
+            pw,
+            pid,
+            nxt,
+            nxt_free,
+            fore,
+            gate,
+            hold,
+            conc,
+            rent,
+            pcell,
+            pdist,
+            pwait,
+            pstat,
+            pout,
+            pkind,
+            ptrain,
+            phalf,
+            pvar,
+            pcomp,
+            pu,
+            preact,
+            pspawn,
+            pspeed,
+            pexp,
+            ptq,
+            pth,
+            pknown,
+            ptend,
+            tplat,
+            tplat_new,
+            tchange,
+            tann,
+            tarr,
+            tdep,
+            tspare,
+            tstag,
+            tstag_ann,
+            tboard_l,
+            tboard_r,
+            plat_cell,
+            N,
+            credit,
+            flow,
+            share,
+            pm_d,
+            pm_w,
+            peak,
+            entry,
+            hold_on,
+            reroute,
+            staff,
+            comply,
+            react_scale,
+            counter_loss,
+            floor,
+            staff_gain,
+            stair_cap,
+            stagger_comply,
+            rho_danger,
+            rho_warn,
+            hold_limit,
+            stagger_s,
+        )
         w = min(m // 5, peaks.shape[0] - 1)
         for c in range(kind.shape[0]):
             if kind[c] != 0:
