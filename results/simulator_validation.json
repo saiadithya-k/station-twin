@@ -602,6 +602,6 @@
   "people_per_m_min": 15.4,
   "real_level_corridor_at_4_to_4_6": 38
  },
- "speedup_vs_real_time": 97505,
- "seconds_per_4h_run": 0.147
+ "speedup_vs_real_time": 90245,
+ "seconds_per_4h_run": 0.159
 }

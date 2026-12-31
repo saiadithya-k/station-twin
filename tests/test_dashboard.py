@@ -56,7 +56,9 @@ def test_reject_leaves_the_station_unchanged_and_waits(api):
 def test_whatif_does_not_touch_the_station(api):
     before = start(api)
     r = api.post("/api/whatif", json=dict(action="entry_pause")).json()
-    assert r["with"]["low"] <= r["with"]["peak"] + 0.1 and api.get("/api/state").json()["now"] == before["now"]
+    assert (
+        r["with"]["low"] <= r["with"]["peak"] + 0.1 and api.get("/api/state").json()["now"] == before["now"]
+    )
 
 
 def test_operator_cannot_bypass_the_safety_layer(api):
@@ -122,7 +124,9 @@ def test_story_matches_its_own_numbers(api):
     d = api.get("/api/story").json()
     assert [b["key"] for b in d["beats"]] == ["problem", "prediction", "decision", "result"]
     end = d["beats"][-1]["state"]
-    assert d["beats"][0]["density"] >= 4 and end["with_actions"]["exposed"] < end["without_actions"]["exposed"]
+    assert (
+        d["beats"][0]["density"] >= 4 and end["with_actions"]["exposed"] < end["without_actions"]["exposed"]
+    )
     assert "chosen" in d["note"] and json.dumps(d)
 
 

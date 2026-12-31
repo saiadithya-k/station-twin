@@ -48,7 +48,9 @@ def record(scenario: str = DEMO_SCENARIO, seed: int = DEMO_SEED) -> dict[str, An
         states[minute] = state
         truth.append(np.where(st.kind == 0, 0, s.shadow.density).copy())
         if s.pending:
-            picks[minute] = dict(state=state, action=s.pending["action"])
+            harm = {o["action"]: o["harm"] for o in s.pending["options"]}
+            gain = harm.get("noop", 0) - harm[s.pending["action"]]
+            picks[minute] = dict(state=state, action=s.pending["action"], gain=gain)
             s.decide(s.pending["action"])
     m = np.array(truth)
     first = min(states)
@@ -61,9 +63,9 @@ def record(scenario: str = DEMO_SCENARIO, seed: int = DEMO_SEED) -> dict[str, An
     peak_minute = first + int(start + np.argmax(over[start : worst + 10]))
     zone = int(m[peak_minute - first].argmax())
     before = [k for k in picks if first + start - 25 <= k <= first + start + 1]
-    decision = before[-1] if before else max(picks)
+    decision = max(before or picks, key=lambda k: picks[k]["gain"])  # the order that mattered most
     final = states[max(states)]
-    warn = min(decision, first + start - 6)
+    warn = max(first, min(decision - 1, first + start - 6))
     out = dict(
         note="Recorded from one simulated evening, chosen because the effect is easy to see.",
         scenario=final["scenario_label"],

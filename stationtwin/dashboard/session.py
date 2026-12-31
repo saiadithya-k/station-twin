@@ -19,7 +19,7 @@ from ..sim.demand import SCENARIO_LABELS
 from ..sim.model import StationSim
 
 log = logging.getLogger("stationtwin.dashboard")
-DEMO_SCENARIO, DEMO_SEED = "platform_change", 70_058
+DEMO_SCENARIO, DEMO_SEED = "platform_change", 70_072
 
 
 class ForecastWatch:

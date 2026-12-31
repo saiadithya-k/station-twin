@@ -73,6 +73,8 @@ def test_conformal_band_reaches_its_target_on_fresh_data():
 
 @pytest.mark.parametrize("name", ["last_value", "twin_rollout", "gradient_boosting", "gnn"])
 def test_saved_forecasters_run_in_the_loop(name):
+    if name == "gradient_boosting":
+        pytest.importorskip("lightgbm")
     e = Evening("two_trains", 11, load(name))
     for _ in range(100):
         e.minute(ForecastPlaybook())
@@ -123,3 +125,61 @@ def test_llm_text_is_used_only_when_supported():
         None, "reroute_fob2", facts=FACTS, llm=Fake("Direct passengers to FOB 2. 700 people are at risk.")
     )
     assert bad["written_by"] == "template" and bad["rejected"] and "700" not in bad["text"]
+
+
+def test_numpy_network_equals_the_pytorch_one():
+    torch = pytest.importorskip("torch")
+    from stationtwin.forecast.models import MODELS
+    from stationtwin.forecast.networks import STGNN, GNNForecaster
+    from stationtwin.forecast.numpy_gnn import NumpyGNN
+
+    d = torch.load(MODELS / "gnn.pt", map_location="cpu", weights_only=True)
+    net = STGNN(**d["cfg"])
+    net.load_state_dict(d["state"])
+    x = np.random.default_rng(0).normal(0, 3, (4, d["cfg"]["n_nodes"], d["cfg"]["n_feat"])).astype(np.float32)
+    assert (
+        np.abs(GNNForecaster(net).predict_nodes(x) - NumpyGNN(MODELS / "gnn.npz").predict_nodes(x)).max()
+        < 1e-4
+    )
+
+
+def test_network_stays_sane_on_inputs_it_never_saw():
+    """Version 2 bug: a feature that was constant in training blew up when it first changed."""
+    from stationtwin.forecast.models import MODELS
+    from stationtwin.forecast.numpy_gnn import NumpyGNN
+
+    x = np.zeros((1, 35, len(FEATURES)), np.float32)
+    x[..., 0:46] = 1e4
+    assert np.abs(NumpyGNN(MODELS / "gnn.npz").predict_nodes(x)).max() < 30
+
+
+def test_a_swapped_model_file_is_refused(monkeypatch):
+    from stationtwin.forecast import models
+
+    fake = {"selected": "gnn", "files": {"gnn_offsets.npy": "0" * 64}}
+    monkeypatch.setattr(models, "registry", lambda: fake)
+    with pytest.raises(models.ModelMismatch):
+        models.load("gnn")
+
+
+def test_dashboard_runs_without_the_research_packages():
+    """The page must not need PyTorch, pandas, LightGBM or scikit-learn."""
+    import subprocess
+    import sys
+
+    code = "import sys, stationtwin.dashboard.server; print([m for m in ('torch','pandas','lightgbm','sklearn','matplotlib') if m in sys.modules])"
+    assert (
+        subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        == "[]"
+    )
+
+
+def test_ensemble_members_disagree_but_share_the_cameras():
+    e = Evening("festival", 4)
+    for _ in range(90):
+        e.observe()
+    n = np.array([m.sim.N for m in e.twin.members])
+    assert len(n) == 3 and n.std(0).max() > 0
+    assert np.abs(e.ctx.belief.density - e.real.density)[e.real.st.monitored].mean() < 0.2

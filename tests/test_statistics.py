@@ -1,7 +1,9 @@
 import numpy as np
-import pandas as pd
+import pytest
 
-from stationtwin.stats import compare, holm
+pd = pytest.importorskip("pandas")
+
+from stationtwin.stats import compare, holm  # noqa: E402
 
 
 def frame(shift, n=60, seed=0):

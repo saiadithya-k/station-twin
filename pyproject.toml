@@ -22,7 +22,6 @@ include = ["stationtwin*"]
 "stationtwin.dashboard" = ["static/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["training: needs the 'experiments' extra (PyTorch, LightGBM)"]
 [tool.black]
 line-length = 110
 target-version = ["py310"]
