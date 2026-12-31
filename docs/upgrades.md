@@ -9,6 +9,12 @@ Each part is short enough to explain aloud. Numbers are simulated unless they sa
 **Proof:** in the largest surge the peak is now 4.5 people/m² against 4.4 in the detailed model; version 1 said 5.3.
 **Lesson:** version 1's "one-way loop trap" and its best policy both came partly from this bug. Test the simulator before trusting a policy trained in it.
 
+## 1b. A jam that never ended
+**What:** one evening stayed gridlocked for over two hours. Two packed streams met on a stair and blocked each other.
+**Why it was wrong:** in recordings of real people at the same density, opposing streams still moved about 38 people per metre and minute.
+**Fix:** opposing people can trade places, and the weaker stream keeps part of the width.
+**Lesson:** look at your worst run, not only at the average.
+
 ## 2. An information leak
 **What:** in the long-delay scenario the twin knew the full delay from the first minute.
 **Fix:** delays now reach the twin in steps, as reports would. A test checks that the page never shows a delay early.
@@ -19,7 +25,7 @@ Each part is short enough to explain aloud. Numbers are simulated unless they sa
 - **Camera error:** a real counting model was run on 498 public photos. Its errors, including its habit of undercounting, now drive the simulated cameras.
 
 ## 4. Fair baselines
-Every rule-based family got the same 24 tuning attempts on the same evenings. A published method, feedback gating, was added. So was the strongest simple idea: a good habit plus a tuned reactive rule.
+Every rule-based family got the same 16 tuning attempts on the same 48 evenings; search got 4 because it is slower. A published method, feedback gating, was added. So was the strongest simple idea: a good habit plus a tuned reactive rule.
 
 ## 5. The original contribution: planning on twins that disagree
 **Question:** what stops simulation search from doing better?

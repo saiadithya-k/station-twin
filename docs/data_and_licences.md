@@ -6,10 +6,12 @@
 | [DM-Count](https://github.com/cvlab-stonybrook/DM-Count) weights via [lwcc_weights](https://github.com/tersekmatija/lwcc_weights) | Vision test | MIT repositories. Weights download on first use and are not in this repository. |
 | [ShanghaiTech crowd dataset](https://github.com/desenzhou/ShanghaiTechDataset) (Zhang et al. 2016) | Vision test images with head counts | Repository under BSD 2-Clause. Photos are not redistributed here; download them yourself. |
 | [JuPedSim](https://www.jupedsim.org) | Detailed FOB model | LGPL-3.0, installed from PyPI |
+| Pedestrian recordings of Forschungszentrum Jülich, as shipped with [PedPy](https://github.com/PedestrianDynamics/PedPy) | Real walking speed and two-way flow | Only derived summary numbers are in `data/real/`; the trajectories are not redistributed |
+| Counting errors on ShanghaiTech photos | Camera error in the simulator | Own measurement, one line per photo (true and predicted count) in `data/real/`; no photos |
 | PyTorch, LightGBM, Stable-Baselines3, Gymnasium, FastAPI, Numba, scikit-learn | Models and server | Permissive licences (BSD, MIT, Apache 2.0) |
 
 Not used: `data.gov.in` publishes an Indian Railways timetable, but its catalogue page listed no files when checked on 31 December 2026.
-No real passenger data of any kind is used. The vision test reports counts only: no faces, identities or tracking.
+No data from real railway passengers is used. The Jülich recordings are of volunteers in laboratory experiments. The vision test reports counts only: no faces, identities or tracking.
 
 To repeat the vision test, unpack ShanghaiTech so that `part_A/test_data/images` exists, then run
 `pip install -e ".[vision]"` and `python -m stationtwin.vision.evaluate --data path/to/ShanghaiTech`.

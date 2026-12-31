@@ -1,5 +1,8 @@
 .git
-.venv
+.venv*
 data/generated
 data/vision
+results/quick
+results/history
+tests
 **/__pycache__
