@@ -23,14 +23,7 @@ class Forecast:
 
 def rollout_peaks(sim, minutes=15):
     """Highest density per cell in each 5-minute window of a simulated future, under the current controls."""
-    out = np.zeros((3, sim.st.n))
-    for m in range(minutes):
-        sim.part(12)
-        if sim.done:
-            break
-        out[m // 5] = np.maximum(out[m // 5], sim.density)
-    out[:, sim.st.kind == 0] = 0
-    return out
+    return sim.run_ahead(minutes)[:3]
 
 
 class LastValue:

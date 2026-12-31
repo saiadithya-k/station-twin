@@ -1,6 +1,9 @@
 # Fictional junction. Every dimension is ASSUMED unless a source is given.
 # kind: outside | open | stairs | deck | platform
 # length = typical walking distance across the zone (m); area = usable area (m2)
+platforms: [P1, P23, P23, P45, P45, P6]     # platform face 1, 2, ... -> platform area
+islands: ['23', '45', '6']                   # areas reached over the FOBs, in walking order
+timetable: data/timetable_evening.csv
 cells:
   OUT:    {kind: outside,  area: 1.0e9, length: 1,  label: "City (front)"}
   OUTR:   {kind: outside,  area: 1.0e9, length: 1,  label: "City (rear)"}

@@ -1,18 +1,30 @@
-"""Simulated camera counts: noisy, late, sometimes missing, sometimes wrong. No images, no identities."""
+"""Camera counts: late, sometimes missing, sometimes wrong. No images, no identities.
+
+The size of the counting error is not invented. It follows the errors of a real pretrained counter (DM-Count) measured on
+498 public photos (data/real/counting_errors.csv, made by stationtwin.vision.evaluate). Each camera gets its own error,
+because one camera looks at one scene all evening; 30% of the variance is redrawn every minute (assumed split).
+"""
 import numpy as np
 
 
-def occlusion(rho, strength=0.25):
-    """People hide each other in a dense crowd, so cameras undercount (strength is assumed)."""
-    return 1 - strength * np.clip((rho - 1) / 4, 0, 1)
+COUNT_KNOTS = np.array([0.0, 36.0, 89.0, 157.0, 259.0, 600.0])       # people in view
+LOG_ERROR_SD = np.array([0.085, 0.085, 0.110, 0.138, 0.173, 0.208])  # spread of log(predicted / true), measured
+LOG_ERROR_MEAN = np.array([-0.038, -0.038, -0.046, -0.052, -0.078, -0.077])  # real counters undercount crowds, measured
+
+
+def error_sd(n):
+    return np.interp(n, COUNT_KNOTS, LOG_ERROR_SD)
+
+
+def error_mean(n):
+    return np.interp(n, COUNT_KNOTS, LOG_ERROR_MEAN)
 
 
 class CameraCounts:
     def __init__(self, st, seed, faulty=False):
         self.st = st; self.rng = np.random.default_rng([seed, 55])
         n = st.n
-        self.gain = np.exp(self.rng.normal(0, .05, n))       # small fixed calibration error per camera
-        self.strength = self.rng.uniform(.15, .35)
+        self.offset = self.rng.normal(0, 1, n)               # each camera's own persistent error, in standard deviations
         self.down_until = np.zeros(n); self.fault = np.zeros(n, int); self.fault_from = np.full(n, 1e9)
         self.last = np.full(n, np.nan); self.faulty = faulty
         if faulty:
@@ -25,7 +37,8 @@ class CameraCounts:
         st, r = self.st, self.rng
         true = sim.N_lag
         t = sim.minute
-        z = true * occlusion(true / st.area, self.strength) * self.gain * np.exp(r.normal(0, .12, st.n)) + r.normal(0, 1.0, st.n)
+        e = np.sqrt(.7) * self.offset + np.sqrt(.3) * r.normal(0, 1, st.n)
+        z = true * np.exp(error_mean(true) + error_sd(true) * e) + r.normal(0, 1.0, st.n)
         z = np.round(np.clip(z, 0, None))
         start = (r.random(st.n) < .003) & (self.down_until < t)
         self.down_until[start] = t + r.uniform(3, 15, start.sum())

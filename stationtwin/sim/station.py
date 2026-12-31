@@ -36,12 +36,30 @@ class Station:
         return np.where(self.kind != OUTSIDE)[0]
 
 
+def island_decks(islands):
+    """Deck segments that each platform area's stairs open onto."""
+    return {p: ((i, i + 1) if i < len(islands) else (i,)) for i, p in enumerate(islands, 1)}
+
+
+def _platform_label(p):
+    return f"platforms {'-'.join(split_faces(p))}" if len(split_faces(p)) > 1 else f"platform {p}"
+
+
+def split_faces(p):
+    return [p] if p in ("1", "6", "8", "10", "12") else [p[: len(p) // 2], p[len(p) // 2:]]
+
+
+def _deck_labels(islands):
+    short = ["1"] + ["-".join(split_faces(p)) for p in islands]
+    return [f"platforms {a} to {b}" for a, b in zip(short, short[1:])]
+
+
 @lru_cache
 def build_station():
     cfg = station_cfg()
     cells = [(k, v["label"], KIND[v["kind"]], v["area"], v["length"], 0) for k, v in cfg["cells"].items()]
     portals = [tuple(p) for p in cfg["portals"]]
-    f = cfg["fob"]
+    f, isl = cfg["fob"], cfg["islands"]
     for k, side in ((1, "a"), (2, "b")):
         def ap(n, lab):
             cells.append((n, f"FOB {k} landing, {lab}", OPEN, f["approach"]["area"], f["approach"]["length"], k))
@@ -49,12 +67,13 @@ def build_station():
         def st(n, lab, t):
             cells.append((n, f"FOB {k} stairs, {lab}", STAIRS, t["area"], t["length"], k))
         ap(f"A{k}c", "concourse"); st(f"S{k}c", "concourse", f["stair_conc"])
-        for d, lab in ((1, "platforms 1 to 2-3"), (2, "platforms 2-3 to 4-5"), (3, "platforms 4-5 to 6")):
+        for d, lab in enumerate(_deck_labels(isl), 1):
             cells.append((f"D{k}{d}", f"FOB {k} deck, {lab}", DECK, f["deck"]["area"], f["deck"]["length"], k))
         wc, wp, wd = f["stair_conc"]["width"], f["stair_plat"]["width"], f["deck"]["width"]
         portals += [("CONC", f"A{k}c", 6), (f"A{k}c", f"S{k}c", wc), (f"S{k}c", f"D{k}1", wc),
-                    (f"D{k}1", f"D{k}2", wd), (f"D{k}2", f"D{k}3", wd)]
-        for p, lab, decks in (("23", "platforms 2-3", (1, 2)), ("45", "platforms 4-5", (2, 3)), ("6", "platform 6", (3,))):
+                    *[(f"D{k}{d}", f"D{k}{d + 1}", wd) for d in range(1, len(isl))]]
+        for p, decks in island_decks(isl).items():
+            lab = _platform_label(p)
             ap(f"A{k}_{p}", lab); st(f"S{k}_{p}", lab, f["stair_plat"])
             portals += [(f"P{p}{side}", f"A{k}_{p}", 6), (f"A{k}_{p}", f"S{k}_{p}", wp)]
             portals += [(f"S{k}_{p}", f"D{k}{d}", wp) for d in decks]
@@ -73,15 +92,14 @@ def build_station():
 
 def blocked_edges(st, oneway, closed_fob):
     """Directed moves that are not allowed: entry to stairs against a one-way order, or into a closed FOB."""
-    out = set()
+    out = set(); decks = {f"_{p}": d for p, d in island_decks(station_cfg()["islands"]).items()}
     for k in (1, 2):
         if closed_fob == k:
-            out |= {(st.ix(f"A{k}{s}"), st.ix(f"S{k}{s}")) for s in ("c", "_23", "_45", "_6")}
+            out |= {(st.ix(f"A{k}{s}"), st.ix(f"S{k}{s}")) for s in ["c", *decks]}
             out |= {(int(a), int(b)) for x, y in zip(st.pa, st.pb) for a, b in ((x, y), (y, x))
                     if st.fob[b] == k and st.fob[a] != k}
         elif oneway != TWO_WAY:
             outbound = (oneway == F1_OUT_F2_IN) == (k == 1)
-            decks = {"_23": (1, 2), "_45": (2, 3), "_6": (3,)}
             if outbound:   # up from the concourse, down to the platforms
                 out.add((st.ix(f"D{k}1"), st.ix(f"S{k}c")))
                 out |= {(st.ix(f"A{k}{s}"), st.ix(f"S{k}{s}")) for s in decks}

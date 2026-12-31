@@ -17,7 +17,8 @@ class Playbook:
     """Threshold rule. `signal(ctx)` returns the density per cell that is compared with the trigger level."""
     needs_forecast = False
 
-    def __init__(self, trigger=4.0, release_gap=1.5, name="reactive_limit"):
+    def __init__(self, trigger=4.0, release_gap=1.5, name="reactive_limit", order="reroute"):
+        self.order = order                 # "reroute" first, "stagger" first, or "gentle" (no rerouting, no entry pause)
         self.on, self.off, self.name = trigger, max(0.5, trigger - release_gap), name
         self.quiet = 0
         st = build_station(); self.st = st
@@ -39,10 +40,17 @@ class Playbook:
                 out += ["entry_slow", "entry_pause"]
             else:
                 out += ["ask_train_hold", "entry_slow"]
-            return out
+            return self.arrange(out)
         if st.names[cell] in ("GATE", "CONC", "FORE", "HOLD", "RENT"):
-            return ["hold_on", "entry_slow", "stagger_on", "entry_pause"]
-        return ["entry_slow", "hold_on", "ask_train_hold", "entry_pause"]
+            return self.arrange(["hold_on", "entry_slow", "stagger_on", "entry_pause"])
+        return self.arrange(["entry_slow", "hold_on", "ask_train_hold", "entry_pause"])
+
+    def arrange(self, actions):
+        if self.order == "gentle":
+            actions = [a for a in actions if not a.startswith("reroute") and a != "entry_pause"]
+        if self.order in ("stagger", "gentle"):
+            actions = [a for a in ("ask_keep_platform", "stagger_on") if a in actions] + [a for a in actions if a not in ("ask_keep_platform", "stagger_on")]
+        return actions
 
     def decide(self, ctx):
         s = self.signal(ctx); b = ctx.belief

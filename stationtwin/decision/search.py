@@ -24,22 +24,21 @@ class SearchPolicy:
 
     def evaluate(self, ctx, action, beh):
         def one(a):
-            s = ctx.twin.sim.future_copy(self.h); s.beh = beh; s.controls = ctx.belief.controls
-            t0 = tally(s); execute(s, a)
-            for _ in range(self.h):
-                if s.done:
-                    break
-                s.part(12)
-            return cost(t0, tally(s), a != "noop")
+            key = (a, id(beh))
+            if key not in self.memo:
+                s = ctx.twin.sim.future_copy(self.h); s.beh = beh; s.controls = ctx.belief.controls
+                t0 = tally(s); execute(s, a); s.run_ahead(self.h)
+                self.memo[key] = cost(t0, tally(s), a != "noop")
+            return self.memo[key]
         j = one(action)
         return ACCEPT * j + (1 - ACCEPT) * (one("noop") + 5) if action.startswith("ask_") else j
 
     def decide(self, ctx):
-        b = ctx.belief; self.table = []
+        b = ctx.belief; self.table = []; self.memo = {}
         worst = max(b.density.max(), b.upper.max() if self.use_forecast else 0)
         idle = b.controls == type(b.controls)()
-        if idle and worst < self.level:
-            return "noop"                                   # nothing building up and nothing to undo
+        if worst < self.level and (idle or int(b.minute) % 5):
+            return "noop"                                   # nothing building up; see every five minutes if something can be undone
         allowed = [a for a in ACTIONS if ctx.shield.check(a, b)[0]]
         v = self.variants(ctx.twin.sim)
         first = {a: self.evaluate(ctx, a, v[0]) for a in allowed}

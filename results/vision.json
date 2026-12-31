@@ -3,21 +3,21 @@
  "dataset": "ShanghaiTech test images (Zhang et al. 2016)",
  "note": "Real public photos, not simulated and not from any railway.",
  "part_A": {
-  "images": 100,
-  "mean_people": 446.7,
-  "mae": 78.5,
-  "rmse": 136.2,
-  "mean_relative_error": 0.15,
-  "bias": -0.012,
-  "seconds_per_image": 4.82
+  "images": 182,
+  "mean_people": 433.3,
+  "mae": 71.8,
+  "rmse": 129.4,
+  "mean_relative_error": 0.144,
+  "bias": -0.038,
+  "seconds_per_image": 3.85
  },
  "part_B": {
-  "images": 100,
-  "mean_people": 120.1,
-  "mae": 15.5,
-  "rmse": 30.7,
-  "mean_relative_error": 0.1,
+  "images": 316,
+  "mean_people": 123.8,
+  "mae": 15.7,
+  "rmse": 30.0,
+  "mean_relative_error": 0.098,
   "bias": -0.107,
-  "seconds_per_image": 6.99
+  "seconds_per_image": 3.95
  }
 }

@@ -1,5 +1,6 @@
 """Loads configuration. Every limit carries its source and a cited/assumed label."""
 from functools import lru_cache
+import os
 from pathlib import Path
 import yaml
 
@@ -8,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @lru_cache
 def station_cfg():
-    return yaml.safe_load((ROOT / "configs/station.yaml").read_text())
+    """The station in use. STATION_FILE selects another layout, for example configs/station_large.yaml."""
+    return yaml.safe_load((ROOT / os.environ.get("STATION_FILE", "configs/station.yaml")).read_text())
 
 
 @lru_cache

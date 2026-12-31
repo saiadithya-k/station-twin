@@ -2,13 +2,13 @@
 railway's own operating plan. It never sees the true passengers, their number or their behaviour."""
 import numpy as np
 from numba import njit
-from ..sim.demand import Behaviour
+from ..sim.demand import Behaviour, known_delay
 from ..sim.model import StationSim, STEPS_PER_MIN, LAG_STEPS
 from ..sim.core import INSIDE, BOARDED, EXITED
-from .sensors import occlusion
+from .sensors import error_mean, error_sd
 
 # how far the twin may drift in a minute: (level, flow) for large zones and for small FOB zones (tuned on seeds 1000-1007)
-Q_ZONE, Q_FOB = (0.10, 0.4), (0.2, 0.8)
+Q_ZONE, Q_FOB = (0.05, 0.2), (0.3, 1.2)
 
 
 @njit(cache=True)
@@ -70,12 +70,12 @@ def _nudge(target, N, area, length, monitored, ptr, pcell, pdist, pwait, pstat, 
 class Twin:
     """State estimate = Kalman filter whose prediction step is the twin's own simulated change."""
 
-    def __init__(self, real, assumed_strength=0.25):
+    def __init__(self, real):
         plan = [dict(x, new_plat=-1, change_at=1e6) for x in real.plan]     # undecided events are unknown
-        self.sim = StationSim(real.scenario, real.seed, Behaviour(), trains=plan, pax_seed=real.seed + 100003)
+        self.sim = StationSim(real.scenario, real.seed, Behaviour(), trains=plan, pax_seed=real.seed + 100003); self.sync_operations(real)
         self.sim._req_rng = np.zeros_like(self.sim._req_rng)      # the twin cannot know how operations will answer
         self.st = real.st; n = self.st.n
-        self.x = np.zeros(n); self.P = np.full(n, 25.0); self.strength = assumed_strength
+        self.x = np.zeros(n); self.P = np.full(n, 25.0)
         self.same = np.zeros(n, int); self.lastz = np.full(n, np.nan)
         self.q0, self.q1 = (np.where(self.st.fob > 0, Q_FOB[i], Q_ZONE[i]) for i in (0, 1))
         self.trust = np.ones(n, bool); self.corrections = np.zeros(3)
@@ -83,7 +83,9 @@ class Twin:
     def sync_operations(self, real):
         """Facts the control room knows: departures, holds and platform changes once decided."""
         s = self.sim; t = real.minute
-        s.tdep[:] = real.tdep; s.tann[:] = real.tann; s.tplat[:] = real.tplat; s.tarr[:] = real.tarr
+        s.tann[:] = real.tann; s.tplat[:] = real.tplat
+        unknown = np.array([x.get("delayed", 0) - known_delay(x, t) for x in real.plan]) * 60.0     # delay nobody has reported yet
+        s.tdep[:] = real.tdep - unknown; s.tarr[:] = real.tarr - unknown
         for k, x in enumerate(real.plan):
             known = x["decided_at"] <= t
             s.tplat_new[k] = real.tplat_new[k] if known else -1
@@ -101,11 +103,8 @@ class Twin:
         frozen = np.isfinite(z) & (z == self.lastz) & (z > 5)
         self.same = np.where(frozen, self.same + 1, 0); self.lastz = z.copy()
         seen = np.isfinite(z) & (self.same < 3)
-        rho = np.clip(z, 0, None) / st.area
-        for _ in range(3):
-            rho = np.where(seen, z / st.area / occlusion(np.nan_to_num(rho), self.strength), 0)
-        zc = rho * st.area
-        R = (0.15 * zc + 2) ** 2; e = np.where(seen, zc - self.x, 0)
+        zc = np.where(seen, np.clip(np.nan_to_num(z), 0, None) / np.exp(error_mean(np.nan_to_num(z))), 0)   # remove the average undercount
+        R = (error_sd(zc) * zc + 2) ** 2; e = np.where(seen, zc - self.x, 0)
         self.trust = seen; K = np.where(self.trust, self.P / (self.P + R), 0)
         self.x = np.clip(self.x + K * e, 0, None); self.P = (1 - K) * self.P
         mv, ad, rm, new, don = _nudge(self.x, s.N, st.area, st.length, st.monitored, s.ptr, s.pcell, s.pdist, s.pwait, s.pstat,

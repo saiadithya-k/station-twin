@@ -3,7 +3,7 @@ import copy
 from dataclasses import dataclass, replace
 import numpy as np
 from ..config import limit
-from .core import advance, NOT_YET, INSIDE, BOARDED, EXITED, OUT_MISSED, OUT_NO_SPACE, ARRIVING, RESERVED, WAITLISTED
+from .core import advance, rollout, NOT_YET, INSIDE, BOARDED, EXITED, OUT_MISSED, OUT_NO_SPACE, ARRIVING, RESERVED, WAITLISTED
 from .demand import (Behaviour, make_trains, make_passengers, perturbed_behaviour, SPEC, PLAT_AREA, DURATION_MIN)
 from .station import build_station, routing_table, TWO_WAY
 
@@ -28,7 +28,7 @@ class StationSim:
     PAX = ("pcell pdist pwait pstat pout pkind ptrain phalf pvar pcomp pu preact pspawn pspeed pexp ptq pth pknown "
            "ptend").split()
     TR = "tplat tplat_new tchange tann tarr tdep tspare tstag tstag_ann tboard_l tboard_r".split()
-    ACC = "N credit flow pm_d pm_w peak".split()
+    ACC = "N credit flow share pm_d pm_w peak".split()
 
     def __init__(self, scenario, seed, behaviour=None, trains=None, pax_seed=None):
         self.st = build_station(); st = self.st
@@ -55,6 +55,7 @@ class StationSim:
         self.tstag = np.zeros(m); self.tstag_ann = np.zeros(m); self.tboard_l = np.zeros(m)
         self.tboard_r = np.full(m, 8.0)          # boarding people/s for a whole train (assumed)
         self.N = np.zeros(st.n); self.credit = np.zeros((len(st.pa), 2)); self.flow = np.zeros((len(st.pa), 2))
+        self.share = np.ones((len(st.pa), 2))
         self.pm_d = np.zeros(st.n); self.pm_w = np.zeros(st.n); self.peak = np.zeros(st.n)
         self.plat_cell = np.array([[st.ix(p + "a"), st.ix(p + "b")] for p in PLAT_AREA])
         self.tstep, self.ptr = 0, 0
@@ -63,6 +64,7 @@ class StationSim:
         self.controls = Controls()
         self.staff_since = -99.0
         self.held = set(); self.hold_answers = {}
+        self._special = tuple(st.ix(k) for k in ("FORE", "GATE", "HOLD", "CONC", "RENT"))
         self._req_rng = np.random.default_rng([seed, 44]).random((m, 2))
 
     # ---- time and state
@@ -110,6 +112,8 @@ class StationSim:
     def request_train_hold(self, minutes=5):
         t = self.minute * 60
         c = [k for k in range(len(self.tdep)) if self.tarr[k] <= t < self.tdep[k] and k not in self.held]
+        # a train cannot be held if the next one is due at the same platform
+        c = [k for k in c if not any(j != k and self.tplat[j] == self.tplat[k] and self.tdep[k] <= self.tarr[j] < self.tdep[k] + (minutes + 3) * 60 for j in range(len(self.tdep)))]
         if not c:
             return None
         k = min(c, key=lambda i: self.tdep[i]); self.held.add(k)
@@ -142,21 +146,33 @@ class StationSim:
 
     def part(self, nsteps):
         """Advance a few 5 s steps under the current controls."""
-        c, st, b = self.controls, self.st, self.beh
-        nxt = routing_table(c.oneway, self.closed_fob); free = routing_table(TWO_WAY, self.closed_fob)
-        t = self.minute * 60
+        c = self.controls; t = self.minute * 60
         if c.stagger:      # staggering only affects announcements that have not been made yet
             self.tstag[(self.tchange > t)] = 1; self.tstag_ann[(self.tann > t)] = 1
         else:
             self.tstag[(self.tchange > t)] = 0; self.tstag_ann[(self.tann > t)] = 0
         staff = c.staff if self.minute - self.staff_since >= STAFF_DELAY_MIN else 0
-        self.tstep, self.ptr = advance(
-            nsteps, DT, self.tstep, self.ptr, st.kind, st.area, st.length, st.fob, st.pa, st.pb, st.pw, st.pid,
-            nxt, free, st.ix("FORE"), st.ix("GATE"), st.ix("HOLD"), st.ix("CONC"), st.ix("RENT"),
-            *[getattr(self, k) for k in self.PAX], *[getattr(self, k) for k in self.TR], self.plat_cell,
-            *[getattr(self, k) for k in self.ACC],
-            float(c.entry), c.hold, c.reroute, staff, b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap, b.stagger_comply,
-            limit("danger_density"), limit("warning_density"), limit("holding_density"), STAGGER_S)
+        self.tstep, self.ptr = advance(nsteps, *self._args(staff))
+
+    def _args(self, staff=None):
+        """Arguments shared by both compiled entry points, in their order."""
+        c, st, b = self.controls, self.st, self.beh
+        nxt = routing_table(c.oneway, self.closed_fob); free = routing_table(TWO_WAY, self.closed_fob)
+        tail = (b.comply, b.react_scale, b.counter_loss, b.floor, b.staff_gain, b.stair_cap, b.stagger_comply, limit("danger_density"),
+                limit("warning_density"), limit("holding_density"), STAGGER_S)
+        head = (DT, self.tstep, self.ptr, st.kind, st.area, st.length, st.fob, st.pa, st.pb, st.pw, st.pid, nxt, free, *self._special,
+                *[getattr(self, k) for k in self.PAX], *[getattr(self, k) for k in self.TR], self.plat_cell,
+                *[getattr(self, k) for k in self.ACC], float(c.entry), c.hold, c.reroute)
+        return head + ((staff,) if staff is not None else ()) + tail
+
+    def run_ahead(self, minutes=15):
+        """Fast-forward this copy and return the highest density per zone in each 5-minute window."""
+        t = self.minute * 60; on = 1.0 if self.controls.stagger else 0.0
+        self.tstag[self.tchange > t] = on; self.tstag_ann[self.tann > t] = on
+        peaks = np.zeros((max(3, (minutes + 4) // 5), self.st.n))
+        self.tstep, self.ptr = rollout(minutes, STEPS_PER_MIN, DURATION_MIN * STEPS_PER_MIN, self.controls.staff,
+                                       int((self.staff_since + STAFF_DELAY_MIN) * STEPS_PER_MIN), peaks, *self._args())
+        return peaks
 
     # ---- audit and results
     def audit(self):

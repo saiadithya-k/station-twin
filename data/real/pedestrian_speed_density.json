@@ -1,0 +1,262 @@
+{
+ "source": "Forschungszentrum Juelich corridor experiments via PedPy (MIT repository); original archive https://ped.fz-juelich.de/da",
+ "note": "Real people in a laboratory in Germany, not in a railway station.",
+ "runs": {
+  "uo-050-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 61,
+   "seen_width": 1.26,
+   "max_density": 1.11
+  },
+  "uo-060-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 66,
+   "seen_width": 1.33,
+   "max_density": 1.11
+  },
+  "uo-070-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 111,
+   "seen_width": 1.26,
+   "max_density": 1.39
+  },
+  "uo-100-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 121,
+   "seen_width": 1.35,
+   "max_density": 1.67
+  },
+  "uo-145-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 175,
+   "seen_width": 1.38,
+   "max_density": 2.5
+  },
+  "uo-180-180-070": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 148,
+   "seen_width": 1.49,
+   "max_density": 3.89
+  },
+  "uo-180-180-095": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 159,
+   "seen_width": 1.48,
+   "max_density": 3.61
+  },
+  "uo-180-180-120": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 170,
+   "seen_width": 1.46,
+   "max_density": 2.78
+  },
+  "uo-180-180-180": {
+   "kind": "one-way",
+   "width": 1.8,
+   "people": 220,
+   "seen_width": 1.41,
+   "max_density": 2.5
+  },
+  "uni-500-01": {
+   "kind": "one-way",
+   "width": 5.0,
+   "people": 148,
+   "seen_width": 4.31,
+   "max_density": 0.7
+  },
+  "uni-500-03": {
+   "kind": "one-way",
+   "width": 5.0,
+   "people": 916,
+   "seen_width": 4.37,
+   "max_density": 2.2
+  },
+  "uni-500-08": {
+   "kind": "one-way",
+   "width": 5.0,
+   "people": 477,
+   "seen_width": 4.55,
+   "max_density": 3.5
+  },
+  "bi-400-03": {
+   "kind": "two-way",
+   "width": 4.0,
+   "people": 480,
+   "seen_width": 3.38,
+   "max_density": 1.62
+  },
+  "bi-400-08": {
+   "kind": "two-way",
+   "width": 4.0,
+   "people": 703,
+   "seen_width": 3.52,
+   "max_density": 5.0
+  }
+ },
+ "one_way": [
+  {
+   "density": 0.356,
+   "speed": 1.415,
+   "low": 1.288,
+   "high": 1.585,
+   "seconds": 25
+  },
+  {
+   "density": 0.557,
+   "speed": 1.379,
+   "low": 1.135,
+   "high": 1.635,
+   "seconds": 102
+  },
+  {
+   "density": 0.832,
+   "speed": 1.296,
+   "low": 0.969,
+   "high": 1.56,
+   "seconds": 64
+  },
+  {
+   "density": 1.118,
+   "speed": 1.106,
+   "low": 0.817,
+   "high": 1.447,
+   "seconds": 95
+  },
+  {
+   "density": 1.373,
+   "speed": 1.003,
+   "low": 0.769,
+   "high": 1.254,
+   "seconds": 109
+  },
+  {
+   "density": 1.647,
+   "speed": 0.896,
+   "low": 0.723,
+   "high": 1.119,
+   "seconds": 99
+  },
+  {
+   "density": 1.916,
+   "speed": 0.837,
+   "low": 0.694,
+   "high": 1.0,
+   "seconds": 72
+  },
+  {
+   "density": 2.206,
+   "speed": 0.648,
+   "low": 0.376,
+   "high": 0.919,
+   "seconds": 50
+  },
+  {
+   "density": 2.519,
+   "speed": 0.42,
+   "low": 0.306,
+   "high": 0.542,
+   "seconds": 53
+  },
+  {
+   "density": 2.814,
+   "speed": 0.362,
+   "low": 0.239,
+   "high": 0.54,
+   "seconds": 57
+  },
+  {
+   "density": 3.088,
+   "speed": 0.273,
+   "low": 0.218,
+   "high": 0.371,
+   "seconds": 71
+  },
+  {
+   "density": 3.34,
+   "speed": 0.149,
+   "low": 0.012,
+   "high": 0.326,
+   "seconds": 40
+  }
+ ],
+ "two_way": [
+  {
+   "density": 0.83,
+   "speed": 1.027,
+   "low": 0.919,
+   "high": 1.155,
+   "seconds": 36
+  },
+  {
+   "density": 1.064,
+   "speed": 1.0,
+   "low": 0.908,
+   "high": 1.091,
+   "seconds": 37
+  },
+  {
+   "density": 1.308,
+   "speed": 0.967,
+   "low": 0.829,
+   "high": 1.08,
+   "seconds": 30
+  },
+  {
+   "density": 3.066,
+   "speed": 0.315,
+   "low": 0.229,
+   "high": 0.377,
+   "seconds": 17
+  },
+  {
+   "density": 3.307,
+   "speed": 0.316,
+   "low": 0.218,
+   "high": 0.463,
+   "seconds": 24
+  },
+  {
+   "density": 3.534,
+   "speed": 0.251,
+   "low": 0.2,
+   "high": 0.28,
+   "seconds": 22
+  },
+  {
+   "density": 3.826,
+   "speed": 0.175,
+   "low": 0.122,
+   "high": 0.237,
+   "seconds": 18
+  },
+  {
+   "density": 4.079,
+   "speed": 0.158,
+   "low": 0.127,
+   "high": 0.194,
+   "seconds": 30
+  },
+  {
+   "density": 4.319,
+   "speed": 0.149,
+   "low": 0.122,
+   "high": 0.166,
+   "seconds": 31
+  },
+  {
+   "density": 4.549,
+   "speed": 0.138,
+   "low": 0.119,
+   "high": 0.161,
+   "seconds": 28
+  }
+ ]
+}

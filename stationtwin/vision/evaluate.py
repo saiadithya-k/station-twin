@@ -55,17 +55,21 @@ def count(net, path, long_side=1000):
 
 def main():
     from scipy.io import loadmat
-    a = argparse.ArgumentParser(); a.add_argument("--data", required=True); a.add_argument("--n", type=int, default=100); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--data", required=True); a.add_argument("--n", type=int, default=320); a = a.parse_args()
     net = model(); res = dict(model="DM-Count (UCF-QNRF weights)", dataset="ShanghaiTech test images (Zhang et al. 2016)", note="Real public photos, not simulated and not from any railway.")
+    rows: list[tuple] = []
     for part in ("part_A", "part_B"):
         d = Path(a.data) / part / "test_data"; im = sorted((d / "images").glob("*.jpg"), key=lambda p: int(re.findall(r"\d+", p.stem)[0]))
         pick = [im[i] for i in np.random.default_rng(0).permutation(len(im))[:a.n]]; T, P = [], []; t = time.time()
         for p in pick:
             g = loadmat(d / "ground-truth" / f"GT_{p.stem}.mat")["image_info"][0, 0][0, 0][0]; T.append(len(g)); P.append(count(net, p))
         T, P = np.array(T), np.array(P); e = P - T
+        rows += [(part, int(t0), round(float(p0), 1)) for t0, p0 in zip(T, P)]
         res[part] = dict(images=len(T), mean_people=round(float(T.mean()), 1), mae=round(float(np.abs(e).mean()), 1), rmse=round(float((e ** 2).mean() ** .5), 1),
                          mean_relative_error=round(float((np.abs(e) / T).mean()), 3), bias=round(float(e.sum() / T.sum()), 3), seconds_per_image=round((time.time() - t) / len(T), 2))
         print(part, res[part], flush=True)
+    (ROOT / "data/real").mkdir(parents=True, exist_ok=True)
+    (ROOT / "data/real/counting_errors.csv").write_text("set,people,predicted\n" + "\n".join(",".join(map(str, r)) for r in rows) + "\n")
     (ROOT / "results/vision.json").write_text(json.dumps(res, indent=1))
 
 

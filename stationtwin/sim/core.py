@@ -63,7 +63,7 @@ def advance(nsteps, dt, tstep, ptr,
             # trains
             tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell,
             # state and accounting
-            N, credit, flow, pm_d, pm_w, peak,
+            N, credit, flow, share, pm_d, pm_w, peak,
             # controls and behaviour
             entry, hold_on, reroute, staff_fob, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply,
             rho_danger, rho_warn, hold_limit, stagger_s):
@@ -108,6 +108,10 @@ def advance(nsteps, dt, tstep, ptr,
             c = pcell[p]; k = ptrain[p]; g = 0
             if rho[c] >= rho_danger:
                 pexp[p] = 1
+            if pwait[p] == 1 and tstep % 3 != 0:      # people standing still look up every 15 s, not every 5 s
+                if c == hold:
+                    pth[p] += dt
+                continue
             if pkind[p] == ARRIVING:
                 g = 0
             elif pkind[p] == ARRIVING_REAR:
@@ -155,22 +159,29 @@ def advance(nsteps, dt, tstep, ptr,
                 sp = vup[c] if kind[n] == 3 else vdn[c]
             else:
                 sp = vlev[c]
+            q = pid[c, n]
+            if (fob[c] > 0 or c == gate) and rho[c] > 1.0:
+                # A queue moves up as fast as its front is served. Without this, a full landing in front of free stairs
+                # would discharge more slowly the fuller it gets, which measured queues do not do.
+                j = J_UP * stair_cap if (kind[c] == 2 or kind[n] == 2) else J_LEVEL
+                front = pw[q] * j * max(sup[n], 0.05) * share[q, 0 if pa[q] == c else 1]
+                sp = max(sp, min(0.6, front * length[c] / (rho[c] * area[c])))
             if pdist[p] > 0:
                 pdist[p] -= sp * pspeed[p] * dt
             if pdist[p] <= 0:
-                q = pid[c, n]; req[q, 0 if pa[q] == c else 1] += 1
+                req[q, 0 if pa[q] == c else 1] += 1
         # portal capacity this step
         for q in range(npor):
             r0 = req[q, 0]; r1 = req[q, 1]
             if r0 + r1 == 0:
-                credit[q, 0] = 0; credit[q, 1] = 0
+                credit[q, 0] = 0; credit[q, 1] = 0; share[q, 0] = 1; share[q, 1] = 1
                 continue
             a = pa[q]; b = pb[q]
             st_ = kind[a] == 2 or kind[b] == 2
             j = J_LEVEL
             if st_:
                 j = J_UP * stair_cap
-            f0 = r0 / (r0 + r1)
+            f0 = r0 / (r0 + r1); share[q, 0] = f0; share[q, 1] = 1 - f0
             eff = 1.0
             if fob[a] > 0 or fob[b] > 0:
                 loss = counter_loss
@@ -191,7 +202,7 @@ def advance(nsteps, dt, tstep, ptr,
             allow[q, 0] = min(credit[q, 0] + c0, c0 + 1); allow[q, 1] = min(credit[q, 1] + c1, c1 + 1)
         # moves
         for p in range(ptr):
-            if pstat[p] != INSIDE or pwait[p] == 1 or pdist[p] > 0:
+            if pdist[p] > 0 or pwait[p] == 1 or pstat[p] != INSIDE:
                 continue
             c = pcell[p]; n = nx[p]
             if n < 0:
@@ -212,8 +223,11 @@ def advance(nsteps, dt, tstep, ptr,
             if t >= tarr[k] + 60 and t < tdep[k]:
                 bcred[k, 0] = min(bcred[k, 0] + tboard_r[k] * dt / 2, tboard_r[k] * dt)
                 bcred[k, 1] = min(bcred[k, 1] + tboard_r[k] * dt / 2, tboard_r[k] * dt)
-        for p in range(ptr):
-            if pstat[p] != INSIDE or pwait[p] == 0 or pkind[p] >= ARRIVING or pknown[p] < 0:
+        boarding = False
+        for k in range(ntr):
+            boarding = boarding or (t >= tarr[k] + 60 and t < tdep[k])
+        for p in range(ptr if boarding else 0):
+            if pwait[p] == 0 or pknown[p] < 0 or pstat[p] != INSIDE or pkind[p] >= ARRIVING:
                 continue
             k = ptrain[p]
             if t < tarr[k] + 60 or t >= tdep[k] or pknown[p] != tplat[k]:
@@ -233,4 +247,21 @@ def advance(nsteps, dt, tstep, ptr,
             if tplat_new[k] >= 0 and t >= tchange[k]:
                 tplat[k] = tplat_new[k]; tplat_new[k] = -1
         tstep += 1
+    return tstep, ptr
+
+
+@njit(cache=True)
+def rollout(minutes, steps, end_step, staff_fob, staff_from, peaks,
+            dt, tstep, ptr, kind, area, length, fob, pa, pb, pw, pid, nxt, nxt_free, fore, gate, hold, conc, rent, pcell, pdist, pwait, pstat, pout, pkind, ptrain, phalf, pvar, pcomp, pu, preact, pspawn, pspeed, pexp, ptq, pth, pknown, ptend, tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell, N, credit, flow, share, pm_d, pm_w, peak, entry, hold_on, reroute, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply, rho_danger, rho_warn, hold_limit, stagger_s):
+    """Run whole minutes in one compiled call and record the highest density in each five-minute window.
+    Same dynamics as calling `advance` minute by minute; used for forecasting and search."""
+    for m in range(minutes):
+        if tstep >= end_step:
+            break
+        staff = staff_fob if tstep >= staff_from else 0
+        tstep, ptr = advance(steps, dt, tstep, ptr, kind, area, length, fob, pa, pb, pw, pid, nxt, nxt_free, fore, gate, hold, conc, rent, pcell, pdist, pwait, pstat, pout, pkind, ptrain, phalf, pvar, pcomp, pu, preact, pspawn, pspeed, pexp, ptq, pth, pknown, ptend, tplat, tplat_new, tchange, tann, tarr, tdep, tspare, tstag, tstag_ann, tboard_l, tboard_r, plat_cell, N, credit, flow, share, pm_d, pm_w, peak, entry, hold_on, reroute, staff, comply, react_scale, counter_loss, floor, staff_gain, stair_cap, stagger_comply, rho_danger, rho_warn, hold_limit, stagger_s)
+        w = min(m // 5, peaks.shape[0] - 1)
+        for c in range(kind.shape[0]):
+            if kind[c] != 0:
+                peaks[w, c] = max(peaks[w, c], N[c] / area[c])
     return tstep, ptr
