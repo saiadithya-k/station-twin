@@ -97,7 +97,7 @@ def featurize(ctx):
         c.stagger,
     )
     X[:, i + 7] = (st.fob > 0) & (st.fob == c.staff)
-    X[:, i + 8] = ctx.belief.closed_fob > 0
+    X[:, i + 8] = (st.fob > 0) & (st.fob == ctx.belief.closed_fob)  # only on the closed bridge itself
     i += 9
     X[:, i] = ctx.belief.minute / 240
     i += 1

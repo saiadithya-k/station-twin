@@ -3,10 +3,10 @@
 import time
 from collections import deque
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
-from ..forecast.base import Forecast
 from ..safety.actions import execute
 from ..safety.monitor import SafetyMonitor
 from ..safety.shield import Belief, Shield
@@ -21,11 +21,11 @@ HIST = 10  # minutes of estimated history given to the forecasters
 @dataclass
 class Context:
     belief: Belief
-    forecast: Forecast
+    forecast: Any  # a Forecast, or None for policies that do not use one
     shield: Shield
     twin: TwinEnsemble
     history: np.ndarray  # [HIST, cells] estimated density
-    real: StationSim = None  # only the oracle upper bound may read this
+    real: Any = None  # only the oracle upper bound may read this
 
 
 class Evening:
@@ -59,7 +59,7 @@ class Evening:
         self.keep = keep
         self.trace = []
         self.decision_ms = []
-        self.ctx = None
+        self.ctx: Any = None
         self.changes = 0
 
     @property

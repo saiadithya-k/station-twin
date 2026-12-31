@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -99,9 +100,10 @@ def tuned() -> dict:
     return json.loads((RES / "tuned.json").read_text())
 
 
-def parse(spec: str):
+def parse(spec: str) -> Any:
     """Policy described by a tuning string such as r|3.0|stagger|1."""
     kind, *a = spec.split("|")
+    p: Any
     if kind == "r":
         p = Playbook(float(a[0]), order=a[1])
     elif kind == "f":
@@ -256,12 +258,12 @@ def large_station(n: int) -> None:
 
 def main() -> None:
     global RES
-    a = argparse.ArgumentParser()
-    a.add_argument("--quick", action="store_true")
-    a.add_argument("--figures", action="store_true")
-    a.add_argument("--runs", type=int, default=40)
-    a.add_argument("--stage", choices=("all", "tune"), default="all")
-    a = a.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--figures", action="store_true")
+    parser.add_argument("--runs", type=int, default=40)
+    parser.add_argument("--stage", choices=("all", "tune"), default="all")
+    a = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     from . import report
 

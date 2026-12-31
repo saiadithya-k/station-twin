@@ -95,7 +95,9 @@ def build_station():
     names = tuple(c[0] for c in cells)
     n = len(names)
     pid = -np.ones((n, n), np.int64)
-    pa, pb, pw = [], [], []
+    pa: list[int] = []
+    pb: list[int] = []
+    pw: list[float] = []
     for a, b, w in portals:
         i, j = names.index(a), names.index(b)
         pid[i, j] = pid[j, i] = len(pa)
@@ -148,7 +150,7 @@ def routing_table(oneway=TWO_WAY, closed_fob=0):
     blocked = blocked_edges(st, oneway, closed_fob)
     speed = np.where(st.kind == STAIRS, 0.6, 1.2)
     out = -np.ones((2, st.n, st.n), np.int64)
-    rev = [[] for _ in range(st.n)]
+    rev: list[list[int]] = [[] for _ in range(st.n)]
     for a, b in zip(st.pa, st.pb):
         for i, j in ((int(a), int(b)), (int(b), int(a))):
             if (i, j) not in blocked:

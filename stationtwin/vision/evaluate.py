@@ -90,12 +90,12 @@ def count(net, path, long_side=1000):
 def main():
     from scipy.io import loadmat
 
-    a = argparse.ArgumentParser()
-    a.add_argument("--data", required=True)
-    a.add_argument("--n", type=int, default=320)
-    a = a.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--n", type=int, default=320)
+    a = parser.parse_args()
     net = model()
-    res = dict(
+    res: dict = dict(
         model="DM-Count (UCF-QNRF weights)",
         dataset="ShanghaiTech test images (Zhang et al. 2016)",
         note="Real public photos, not simulated and not from any railway.",
@@ -105,13 +105,13 @@ def main():
         d = Path(a.data) / part / "test_data"
         im = sorted((d / "images").glob("*.jpg"), key=lambda p: int(re.findall(r"\d+", p.stem)[0]))
         pick = [im[i] for i in np.random.default_rng(0).permutation(len(im))[: a.n]]
-        T, P = [], []
+        counts, found = [], []
         t = time.time()
         for p in pick:
             g = loadmat(d / "ground-truth" / f"GT_{p.stem}.mat")["image_info"][0, 0][0, 0][0]
-            T.append(len(g))
-            P.append(count(net, p))
-        T, P = np.array(T), np.array(P)
+            counts.append(len(g))
+            found.append(count(net, p))
+        T, P = np.array(counts), np.array(found)
         e = P - T
         rows += [(part, int(t0), round(float(p0), 1)) for t0, p0 in zip(T, P)]
         res[part] = dict(

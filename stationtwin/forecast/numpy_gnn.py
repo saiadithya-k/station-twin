@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 from scipy.special import erf, expit
 
+CLIP = 5.0  # inputs never seen in training must not blow up: limit them to 5 standard deviations
+
 
 def gelu(x: np.ndarray) -> np.ndarray:
     return 0.5 * x * (1 + erf(x / np.sqrt(2)))
@@ -53,7 +55,7 @@ class NumpyGNN:
         w = self.w
         b, n, _ = x.shape
         twin = x[..., -3:]
-        z = (x - w["mu"]) / w["sd"]
+        z = np.clip((x - w["mu"]) / w["sd"], -CLIP, CLIP)
         h = gelu(self._conv("temporal.0", z[..., : self.hist].reshape(b * n, 1, self.hist), 1))
         h = gelu(self._conv("temporal.2", h, 2)).reshape(b * n, -1)
         h = (

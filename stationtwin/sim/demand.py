@@ -58,7 +58,7 @@ class Scenario:
     trains: list = field(default_factory=list)
 
 
-SPEC = dict(
+SPEC: dict[str, dict] = dict(
     normal=dict(demand=0.50, specials=0, waitlist=0.20),
     festival=dict(demand=0.95, specials=3, waitlist=0.40),
     platform_change=dict(demand=0.85, specials=2, waitlist=0.40),
@@ -79,7 +79,7 @@ def make_trains(name, seed):
     sp = SPEC[name]
     rng = np.random.default_rng([seed, SCENARIOS.index(name), 11])
     rows = [dict(arr=a, dep=d, big=False) for a, d in _timetable()]
-    for x in np.sort(rng.uniform(70, 200, sp["specials"])):  # festival specials start here
+    for x in np.sort(rng.uniform(70, 200, int(sp["specials"]))):  # festival specials start here
         rows.append(dict(arr=int(x), dep=int(x) + 25, big=True))
     if name == "two_trains":
         t = int(rng.uniform(100, 170))
@@ -123,8 +123,8 @@ def make_trains(name, seed):
         )
     cand = [i for i, x in enumerate(trains) if 85 <= x["dep"] <= 215]
     if name == "platform_change":
-        big = [i for i in cand if trains[i]["big"]] or cand
-        k = int(rng.choice(big))
+        crowded = [i for i in cand if trains[i]["big"]] or cand
+        k = int(rng.choice(crowded))
         x = trains[k]
         areas = list(dict.fromkeys(PLAT_AREA))
         here = areas.index(PLAT_AREA[x["plat"]])
@@ -171,7 +171,7 @@ def known_delay(x, minute):
 def make_passengers(trains, seed, beh: Behaviour):
     """Draw individuals. Groups share a train, a coach end, an arrival time and the slowest member's pace."""
     rng = np.random.default_rng([seed, len(trains), int(trains[0]["reserved"]), 22])
-    cols = {k: [] for k in "spawn kind train half var comp u react speed group".split()}
+    cols: dict[str, list] = {k: [] for k in "spawn kind train half var comp u react speed group".split()}
     gid = 0
 
     def add(n, k, kind, when):

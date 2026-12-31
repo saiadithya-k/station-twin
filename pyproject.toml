@@ -37,3 +37,6 @@ python_version = "3.12"
 ignore_missing_imports = true
 check_untyped_defs = true
 files = ["stationtwin"]
+[[tool.mypy.overrides]]
+module = ["stationtwin.forecast.train", "stationtwin.vision.*"]   # research scripts around loosely typed PyTorch code
+ignore_errors = true

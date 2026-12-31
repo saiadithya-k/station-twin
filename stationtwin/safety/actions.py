@@ -44,7 +44,7 @@ LABELS = dict(
     ask_train_hold="Ask operations to hold the train 5 minutes",
     ask_keep_platform="Ask operations to keep the original platform",
 )
-_SET = dict(
+_SET: dict[str, dict] = dict(
     entry_open=dict(entry=1.0),
     entry_slow=dict(entry=0.5),
     entry_pause=dict(entry=0.0),

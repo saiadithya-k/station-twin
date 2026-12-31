@@ -25,7 +25,8 @@ HARD_RULES = (
 
 class SafetyMonitor:
     def __init__(self, sim: StationSim) -> None:
-        self.sim, self.count = sim, Counter()
+        self.sim = sim
+        self.count: Counter[str] = Counter()
         self.prev: Controls = sim.controls
         self.changes: list[tuple[float, bool]] = []
         self.paused = 0.0

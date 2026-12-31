@@ -29,7 +29,7 @@ def data(split):
     return d["X"], d["Y"], d["scenario"], d["seed"]
 
 
-def train_gbm(X, Y, cols, rounds=300, rows=600_000):
+def train_gbm(X, Y, cols, rounds=220, rows=450_000):
     import lightgbm as lgb
 
     rng = np.random.default_rng(0)
@@ -80,7 +80,7 @@ def train_gnn(X, Y, Xv, Yv, hidden, layers, epochs, batch, lr=2e-3):
     net = STGNN(X.shape[1], X.shape[2], hidden, layers).to(dev)
     f = X.reshape(-1, X.shape[2])
     net.mu.copy_(torch.tensor(f.mean(0)))
-    net.sd.copy_(torch.tensor(f.std(0) + 1e-3))
+    net.sd.copy_(torch.tensor(np.maximum(f.std(0), 0.05)))
     opt = torch.optim.AdamW(net.parameters(), lr, weight_decay=1e-4)
     steps = epochs * (len(X) // batch)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps + 1)
@@ -208,7 +208,7 @@ def unseen_conditions(fns, X, Y, s_train, Xc, Yc, Xt, Yt, s_test, a):
         m = s_train != k
         v = np.random.default_rng(0).random(len(X)) < 0.05
         net, _ = train_gnn(
-            X[m & ~v], Y[m & ~v], X[m & v], Y[m & v], a.hidden, a.layers, max(4, a.epochs * 2 // 3), a.batch
+            X[m & ~v], Y[m & ~v], X[m & v], Y[m & v], a.hidden, a.layers, max(4, a.epochs // 2), a.batch
         )
         t = s_test == k
         res = {}
@@ -227,12 +227,12 @@ def unseen_conditions(fns, X, Y, s_train, Xc, Yc, Xt, Yt, s_test, a):
 
 
 def main():
-    a = argparse.ArgumentParser()
-    a.add_argument("--hidden", type=int, default=64)
-    a.add_argument("--layers", type=int, default=3)
-    a.add_argument("--epochs", type=int, default=14)
-    a.add_argument("--batch", type=int, default=256)
-    a = a.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hidden", type=int, default=64)
+    parser.add_argument("--layers", type=int, default=3)
+    parser.add_argument("--epochs", type=int, default=14)
+    parser.add_argument("--batch", type=int, default=256)
+    a = parser.parse_args()
     X, Y, str_, g = data("train")
     Xc, Yc, _, gc = data("calib")
     Xt, Yt, sc, gt = data("test")
@@ -305,12 +305,12 @@ def main():
             off,
         )
     mean = {k: float(np.mean([v[h]["pinball"] for h in ("5", "10", "15")])) for k, v in res["models"].items()}
-    best = min(mean, key=mean.get)
+    order = sorted(mean, key=lambda k: mean[k])
+    best, second = order[:2]
     res["mean_pinball"] = {k: round(v, 5) for k, v in mean.items()}
     # uncertainty of the winner's lead, resampling whole runs
     runs = np.unique(gt)
     rng = np.random.default_rng(1)
-    second = sorted(mean, key=mean.get)[1]
     q = np.array(QUANTILES)
     pl = {
         k: np.maximum(q * (Yt[..., None] - preds[k]), (q - 1) * (Yt[..., None] - preds[k])).mean((1, 2, 3))
@@ -318,6 +318,15 @@ def main():
     }
     d = np.array([(pl[second] - pl[best])[gt == r].mean() for r in runs])
     bs = [rng.choice(d, len(d)).mean() for _ in range(2000)]
+    if (
+        np.quantile(bs, 0.025) <= 0
+    ):  # a tie on the main score: take the one that is better where it is crowded
+
+        def dense(k):
+            return np.mean([res["models"][k][h]["mae_dense"] for h in ("5", "10", "15")])
+
+        best = min((best, second), key=dense)
+        res["tie_broken_by"] = "mean absolute error in dense zones"
     res["selected"] = best
     res["lead_over_second"] = dict(
         second=second,

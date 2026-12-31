@@ -1,0 +1,9 @@
+# Render blueprint for the free plan. Nothing is published until you create the service yourself.
+services:
+  - type: web
+    name: station-twin
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - {key: MAX_SESSIONS, value: "4"}

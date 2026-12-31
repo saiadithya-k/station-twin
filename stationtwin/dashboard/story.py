@@ -28,7 +28,11 @@ def averages() -> dict[str, Any] | None:
     planned = {(c["first"], c["second"]): c for c in s["planned"]}
     a, b = planned[("search", "no_action")], planned[("search", "habit_reactive")]
     keep = ("reduction", "low", "high", "p_holm", "evenings", "first_mean", "second_mean")
-    return dict(no_action={k: a[k] for k in keep}, best_simple={k: b[k] for k in keep}, worst=s["worst_evening"]["search"])
+    return dict(
+        no_action={k: a[k] for k in keep},
+        best_simple={k: b[k] for k in keep},
+        worst=s["worst_evening"]["search"],
+    )
 
 
 def record(scenario: str = DEMO_SCENARIO, seed: int = DEMO_SEED) -> dict[str, Any]:
@@ -63,11 +67,42 @@ def record(scenario: str = DEMO_SCENARIO, seed: int = DEMO_SEED) -> dict[str, An
         scenario=final["scenario_label"],
         seed=seed,
         beats=[
-            dict(key="problem", minute=peak_minute, clock=clock(peak_minute), view="shadow", focus=st.names[zone], zone=st.labels[zone],
-                 density=round(float(m[peak_minute - first, zone]), 1), state=states[peak_minute]),
-            dict(key="prediction", minute=warn, clock=clock(warn), view="2", focus=st.names[zone], zone=st.labels[zone], state=states[warn], before=peak_minute - warn),
-            dict(key="decision", minute=decision, clock=clock(decision), view="now", focus=st.names[zone], state=picks[decision]["state"]),
-            dict(key="result", minute=final["minute"], clock=clock(final["minute"]), view="now", focus=st.names[zone], state=final),
+            dict(
+                key="problem",
+                minute=peak_minute,
+                clock=clock(peak_minute),
+                view="shadow",
+                focus=st.names[zone],
+                zone=st.labels[zone],
+                density=round(float(m[peak_minute - first, zone]), 1),
+                state=states[peak_minute],
+            ),
+            dict(
+                key="prediction",
+                minute=warn,
+                clock=clock(warn),
+                view="2",
+                focus=st.names[zone],
+                zone=st.labels[zone],
+                state=states[warn],
+                before=peak_minute - warn,
+            ),
+            dict(
+                key="decision",
+                minute=decision,
+                clock=clock(decision),
+                view="now",
+                focus=st.names[zone],
+                state=picks[decision]["state"],
+            ),
+            dict(
+                key="result",
+                minute=final["minute"],
+                clock=clock(final["minute"]),
+                view="now",
+                focus=st.names[zone],
+                state=final,
+            ),
         ],
         averages=averages(),
     )
@@ -79,8 +114,15 @@ def main() -> None:
     f = ROOT / "stationtwin/dashboard/static/story.json"
     f.write_text(json.dumps(d, separators=(",", ":")), encoding="utf-8")
     for b in d["beats"]:
-        print(b["key"], b["clock"], b.get("zone", ""), b["state"]["pending"] and b["state"]["pending"]["label"])
-    print(d["beats"][-1]["state"]["with_actions"], d["beats"][-1]["state"]["without_actions"], f.stat().st_size // 1024, "KB")
+        print(
+            b["key"], b["clock"], b.get("zone", ""), b["state"]["pending"] and b["state"]["pending"]["label"]
+        )
+    print(
+        d["beats"][-1]["state"]["with_actions"],
+        d["beats"][-1]["state"]["without_actions"],
+        f.stat().st_size // 1024,
+        "KB",
+    )
 
 
 if __name__ == "__main__":

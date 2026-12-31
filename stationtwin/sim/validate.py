@@ -50,7 +50,7 @@ def corridor(rate, share_far, minutes=70):
         s.step()
         dens.append(s.density.copy())
     df = s.flow - f0
-    dens = np.mean(dens, 0)
+    mean_dens = np.mean(dens, 0)
     out = []
     st = s.st
     for name in ("S1c", "D11", "S1_23", "S1_45"):
@@ -58,8 +58,8 @@ def corridor(rate, share_far, minutes=70):
         q = [i for i in range(len(st.pa)) if c in (st.pa[i], st.pb[i])]
         thr = sum(df[i].sum() for i in q) / 2 / 1200
         w = {"S1c": 4.5, "D11": 6.0}.get(name, 3.0)
-        if dens[c] > 0.05:
-            out.append((name, dens[c], thr / w, thr * st.length[c] / (dens[c] * st.area[c])))
+        if mean_dens[c] > 0.05:
+            out.append((name, mean_dens[c], thr / w, thr * st.length[c] / (mean_dens[c] * st.area[c])))
     return out
 
 
@@ -79,7 +79,7 @@ def validate():
     ]
     np.array([x[1:] for x in r if x[0] != "D11"])
     lev = np.array([x[1:] for x in r if x[0] == "D11"])
-    res = dict(note="Simulated values compared with published measurements")
+    res: dict = dict(note="Simulated values compared with published measurements")
     lab = []
     for rho in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0):
         lo, hi = sorted((lab_speed(rho, 0.30), lab_speed(rho, 0.05)))

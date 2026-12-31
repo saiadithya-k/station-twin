@@ -1,14 +1,26 @@
-name: tests
+name: checks
 on: [push, pull_request]
 jobs:
-  test:
+  runtime:
+    # what a user of the dashboard installs: no PyTorch
+    strategy:
+      matrix: {os: [ubuntu-latest, windows-latest], python: ["3.10", "3.13"]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}", cache: pip}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q -m "not training"
+  research:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev,micro]"
+      - run: pip install -e ".[dev,experiments,micro]"
+      - run: ruff check stationtwin tests && black --check -q stationtwin tests && mypy
       - run: pytest -q
       - run: python -m stationtwin.experiments --quick
   docker:
@@ -16,4 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t station-twin .
-      - run: docker run --rm station-twin pytest -q tests/test_dashboard.py
+      - run: |
+          docker run -d --name t -p 8000:8000 --memory 512m station-twin
+          for i in $(seq 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/api/step -H 'Content-Type: application/json' -d '{"minutes": 5}' > /dev/null
+          docker logs t

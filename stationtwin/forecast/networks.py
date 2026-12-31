@@ -7,6 +7,7 @@ from torch import nn
 
 from ..sim.station import build_station
 from .features import F_TWIN, HIST, adjacency
+from .numpy_gnn import CLIP
 from .models import MODELS, QUANTILES, GBMForecaster
 
 
@@ -42,7 +43,7 @@ class STGNN(nn.Module):
 
     def forward(self, x):  # [batch, nodes, features]
         twin = x[..., F_TWIN]
-        z = (x - self.mu) / self.sd
+        z = ((x - self.mu) / self.sd).clamp(-CLIP, CLIP)
         B, N, _ = z.shape
         h = (
             self.temporal(z[..., :HIST].reshape(B * N, 1, HIST)).reshape(B, N, -1)

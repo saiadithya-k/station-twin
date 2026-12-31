@@ -69,16 +69,16 @@ def corrupt(text, facts, rng):
 
 
 def main():
-    a = argparse.ArgumentParser()
-    a.add_argument("--ollama")
-    a = a.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ollama")
+    a = parser.parse_args()
     rng = np.random.default_rng(0)
     S = situations()
     llm = OllamaLLM(a.ollama) if a.ollama else None
     bad = 0
-    caught = {}
-    by = {}
-    rej = []
+    caught: dict[str, list[int]] = {}
+    by: dict[str, int] = {}
+    rej: list[str] = []
     for f in S:
         r = explain(None, f["action"], facts=f, llm=llm)
         docs = retrieve(f"{f['action_label']} {f['zone']} ")

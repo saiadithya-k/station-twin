@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 import matplotlib
@@ -137,7 +138,7 @@ def md(head: list[str], rows: list[list[str]]) -> list[str]:
     ]
 
 
-def dots(ax, d: pd.DataFrame, pol: list[str], col: str = "danger_person_min") -> None:
+def dots(ax, d: pd.DataFrame, pol: Sequence[str], col: str = "danger_person_min") -> None:
     y = np.arange(len(pol))[::-1]
     for yi, p in zip(y, pol):
         m, lo, hi = mean_ci(d[d.policy == p][col])

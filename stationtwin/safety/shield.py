@@ -36,7 +36,7 @@ class Shield:
         }
         self.entry_zones = [st.ix("GATE"), st.ix("CONC")]
         self.last = {}
-        self.recent = deque()
+        self.recent: deque[float] = deque()
         self.pause_start = None
         self.log = []
 

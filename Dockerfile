@@ -1,16 +1,18 @@
+# Runtime image of the dashboard: no PyTorch, no GPU, non-root, one worker.
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* && useradd -m app
 WORKDIR /app
-# CPU build of PyTorch keeps the image small; the dashboard needs no GPU
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 COPY pyproject.toml README.md ./
 COPY stationtwin ./stationtwin
 COPY configs ./configs
-COPY data/timetable_evening.csv data/README.md ./data/
+COPY data/timetable_evening.csv ./data/
 COPY docs/knowledge ./docs/knowledge
-COPY models ./models
-COPY results ./results
-COPY tests ./tests
-RUN pip install --no-cache-dir -e ".[dev]"
+COPY models/gnn.npz models/gnn_offsets.npy models/selected.json ./models/
+RUN pip install --no-cache-dir -e . && chown -R app /app
+USER app
+ENV PORT=8000 MAX_SESSIONS=6 NUMBA_NUM_THREADS=1
+# compile the simulator now, so the first visitor does not wait for it
+RUN python -c "import stationtwin.dashboard.server as s; from stationtwin.dashboard.session import *; Session(DEMO_SCENARIO, DEMO_SEED, s.FORECASTER)"
 EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD python -c "import os,urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health')"
 CMD ["python", "-m", "stationtwin.dashboard", "--host", "0.0.0.0"]

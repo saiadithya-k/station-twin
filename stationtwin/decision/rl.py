@@ -131,7 +131,7 @@ def train(steps, use_forecast=True, name="rl", envs=2):
     )
     # start close to 'do nothing': an untrained agent that presses every button is a poor teacher
     with torch.no_grad():
-        model.policy.action_net.bias[0] += 3.0
+        model.policy.action_net.bias[0] += 3.0  # type: ignore[index,operator]
     t = time.time()
     curve = []
 

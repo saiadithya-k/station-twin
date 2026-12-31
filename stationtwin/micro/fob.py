@@ -67,7 +67,9 @@ def detailed(n, spread, seed, tmax=1500):
             )
         )
         ids[aid] = (rel[k], base[i])
-    dens, passed, last = [], [], {}
+    dens: list[tuple] = []
+    passed: list[float] = []
+    last: dict[int, float] = {}
     while sim.agent_count() and sim.elapsed_time() < tmax:
         t = sim.elapsed_time()
         land = 0
@@ -157,7 +159,7 @@ def fast(n, spread, seed, tmax=1500):
 
 
 def main(seeds=(1, 2, 3)):
-    out = dict(
+    out: dict = dict(
         note="Simulated. Same surge in both models: people on platforms 2-3 told to go to platforms 4-5.",
         cases=[],
     )

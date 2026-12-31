@@ -79,7 +79,7 @@ class SearchPolicy:
         allowed = [a for a in ACTIONS if ctx.shield.check(a, b)[0]]
         self.futures = self.variants(ctx)
         first = {a: self.evaluate(ctx, a, 0) for a in allowed}
-        top = sorted(first, key=first.get)[:4]
+        top = sorted(first, key=lambda k: first[k])[:4]
         if "noop" not in top:
             top.append("noop")
         score = {}
