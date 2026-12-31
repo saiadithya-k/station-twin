@@ -306,8 +306,21 @@ def sensitivity(T: list[str], S: dict) -> None:
         ],
     )
     S["sensitivity_search_vs_simple"] = {
-        c: compare(d[d.condition == c], "habit_search", "habit_reactive") for c in con
+        c: compare(d[d.condition == c], "search", "habit_reactive") for c in con
     }
+    T += ["Ensemble search against the best simple method, per condition (exploratory, no correction):", ""]
+    T += md(
+        ["Condition", "Less dangerous crowding", "95% interval", "p"],
+        [
+            [
+                CONDITION_LABELS[c],
+                f"{r['reduction'] * 100:.0f}%",
+                f"{r['low'] * 100:.0f} to {r['high'] * 100:.0f}%",
+                f"{r['p']:.3f}",
+            ]
+            for c, r in S["sensitivity_search_vs_simple"].items()
+        ],
+    )
     R = M / M.loc["no_action"] * 100
     fig, ax = plt.subplots(figsize=(11.5, 0.45 * len(pol) + 1.6))
     ax.imshow(R.to_numpy(), cmap="Blues", vmin=0, vmax=130, aspect="auto")
@@ -430,6 +443,7 @@ def stress(T: list[str], S: dict) -> None:
                 [S["stress"][c][p]["minutes_over_limit"] for c in cs],
                 color=COLOUR[p],
                 lw=2,
+                ls="--" if p == "habit_search" else "-",
                 marker="o",
                 ms=7,
                 mec="white",
