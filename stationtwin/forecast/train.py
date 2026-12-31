@@ -329,7 +329,8 @@ def main():
         res["tie_broken_by"] = "mean absolute error in dense zones"
     res["selected"] = best
     res["lead_over_second"] = dict(
-        second=second,
+        lowest_loss=order[0],
+        second=order[1],
         mean=round(float(d.mean()), 6),
         ci95=[round(float(x), 6) for x in np.quantile(bs, [0.025, 0.975])],
     )

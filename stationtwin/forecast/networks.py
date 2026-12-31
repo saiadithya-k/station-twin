@@ -7,8 +7,8 @@ from torch import nn
 
 from ..sim.station import build_station
 from .features import F_TWIN, HIST, adjacency
-from .numpy_gnn import CLIP
 from .models import MODELS, QUANTILES, GBMForecaster
+from .numpy_gnn import CLIP
 
 
 class STGNN(nn.Module):
