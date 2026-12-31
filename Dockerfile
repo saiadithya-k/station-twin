@@ -10,7 +10,8 @@ COPY docs/knowledge ./docs/knowledge
 COPY models/gnn.npz models/gnn_offsets.npy models/selected.json ./models/
 RUN pip install --no-cache-dir -e . && chown -R app /app
 USER app
-ENV PORT=8000 MAX_SESSIONS=6 NUMBA_NUM_THREADS=1
+# generic CPU: the compiled simulator then loads on whatever processor the host gives us
+ENV PORT=8000 MAX_SESSIONS=6 NUMBA_NUM_THREADS=1 NUMBA_CPU_NAME=generic NUMBA_CPU_FEATURES=
 # compile the simulator now, so the first visitor does not wait for it
 RUN python -c "import stationtwin.dashboard.server as s; from stationtwin.dashboard.session import *; Session(DEMO_SCENARIO, DEMO_SEED, s.FORECASTER)"
 EXPOSE 8000

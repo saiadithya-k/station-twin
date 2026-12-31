@@ -151,3 +151,26 @@ def test_a_busy_port_is_skipped():
         busy = other.getsockname()[1]
         assert not is_free("127.0.0.1", busy)
         assert free_port("127.0.0.1", busy) > busy
+
+
+def test_another_server_continues_the_same_evening():
+    from stationtwin.dashboard.server import FORECASTER, STORE, app
+
+    with TestClient(app) as c:
+        c.post("/api/start", json={"scenario": "fob_closed", "seed": 70_010})
+        for _ in range(30):
+            s = c.post("/api/step", json={"minutes": 1}).json()
+            if s["pending"]:
+                break
+        assert s["pending"]
+        c.post("/api/approve", json={"action": s["pending"]["action"]})
+        c.post("/api/step", json={"minutes": 10, "auto": True})
+        c.post("/api/reject")
+        before = c.get("/api/state").json()
+        STORE.items.clear()  # what a different server would know: nothing
+        assert c.get("/api/state").json() == before
+
+    from stationtwin.dashboard.session import rebuild
+
+    for bad in ["", "nonsense", "festival~1~d999", "festival~1~s5;drop", "no_such~1~s5"]:
+        assert rebuild(bad, FORECASTER) is None

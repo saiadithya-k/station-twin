@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from collections import OrderedDict, deque
@@ -65,7 +66,35 @@ class Session:
         self.log: list[dict[str, Any]] = []
         self.series: list[dict[str, Any]] = []
         self.snooze: dict[str, float] = {}
+        self.done_so_far: list[tuple[str, int | str]] = []  # what the visitor did, enough to repeat it
         self.step(warmup)
+
+    # ---- an evening can be rebuilt from its number and the visitor's clicks
+    def recipe(self) -> str:
+        ops = ".".join(f"{kind}{value}" for kind, value in self.done_so_far)
+        return f"{self.scenario}~{self.seed}~{ops}"
+
+    def remember(self, kind: str, value: int | str = "") -> None:
+        last = self.done_so_far[-1] if self.done_so_far else None
+        if last and kind in "sa" and last[0] == kind:
+            self.done_so_far[-1] = (kind, int(last[1]) + int(value))
+        else:
+            self.done_so_far.append((kind, value))
+
+    def visitor_step(self, minutes: int, auto: bool) -> None:
+        before = self.ev.real.minute
+        self.step(minutes, auto)
+        if moved := int(self.ev.real.minute - before):
+            self.remember("a" if auto else "s", moved)
+
+    def visitor_decide(self, action: str) -> tuple[bool, str]:
+        self.remember("d", ACTIONS.index(action))
+        return self.decide(action)
+
+    def visitor_reject(self) -> None:
+        if self.pending:
+            self.remember("r")
+        self.reject()
 
     # ---- time
     def step(self, minutes: int = 1, auto: bool = False) -> None:
@@ -270,6 +299,27 @@ class Session:
         return sorted(out, key=lambda r: r["departs"])[:7]
 
 
+RECIPE = re.compile(r"([a-z_]{1,30})~(\d{1,6})~((?:[sad]\d{1,3}|r)(?:\.(?:[sad]\d{1,3}|r)){0,300})?")
+
+
+def rebuild(recipe: str, forecaster: Any, llm: Any = None) -> Session | None:
+    """Repeats an evening from its recipe. Used when a visitor reaches a server that has not seen them before."""
+    m = RECIPE.fullmatch(recipe)
+    if not m or m[1] not in SCENARIO_LABELS:
+        return None
+    s = Session(m[1], int(m[2]), forecaster, llm)
+    for op in (m[3] or "").split("."):
+        if op == "r":
+            s.visitor_reject()
+        elif op[:1] == "d":
+            if int(op[1:]) >= len(ACTIONS):
+                return None
+            s.visitor_decide(ACTIONS[int(op[1:])])
+        elif op:
+            s.visitor_step(int(op[1:]), op[0] == "a")
+    return s
+
+
 class SessionStore:
     """Keeps a limited number of visitors apart and forgets the ones who left."""
 
@@ -280,13 +330,21 @@ class SessionStore:
         self.items: OrderedDict[str, Session] = OrderedDict()
         self.lock = threading.Lock()
 
-    def get(self, sid: str) -> Session:
+    def get(self, sid: str, recipe: str = "") -> Session:
+        """The visitor's evening. A recipe that differs from ours means another server has moved it on."""
         with self.lock:
             found = self.items.get(sid)
+        if found and (not recipe or found.recipe() == recipe):
+            return found
+        again = rebuild(recipe, self.forecaster, self.llm) if recipe else None
+        if again:
+            return self.keep(sid, again)
         return found or self.start(sid, DEMO_SCENARIO, DEMO_SEED)
 
     def start(self, sid: str, scenario: str, seed: int) -> Session:
-        s = Session(scenario, seed, self.forecaster, self.llm)
+        return self.keep(sid, Session(scenario, seed, self.forecaster, self.llm))
+
+    def keep(self, sid: str, s: Session) -> Session:
         with self.lock:
             now = time.monotonic()
             for k in [k for k, v in self.items.items() if now - v.used > self.idle]:

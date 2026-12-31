@@ -86,12 +86,16 @@ async def observe(request: Request, call_next: Callable[[Request], Awaitable[Res
     MONITOR.record(getattr(route, "path", "other"), response.status_code, time.perf_counter() - t)
     if fresh:
         response.set_cookie("sid", sid, httponly=True, samesite="lax", max_age=86_400)
+    session = getattr(request.state, "session", None)
+    if session and response.status_code < 400:  # lets another server continue this evening
+        response.set_cookie("evening", session.recipe(), httponly=True, samesite="lax", max_age=86_400)
     return response
 
 
 def mine(request: Request) -> Session:
-    s = STORE.get(request.state.sid)
+    s = STORE.get(request.state.sid, request.cookies.get("evening", ""))
     s.used = time.monotonic()
+    request.state.session = s
     return s
 
 
@@ -164,14 +168,16 @@ def state(request: Request) -> dict[str, Any]:
 def start(x: Start, request: Request) -> dict[str, Any]:
     if x.scenario not in SCENARIOS:
         raise HTTPException(422, "Unknown scenario")
-    return STORE.start(request.state.sid, x.scenario, x.seed).state()
+    s = STORE.start(request.state.sid, x.scenario, x.seed)
+    request.state.session = s
+    return s.state()
 
 
 @app.post("/api/step", tags=["station"])
 def step(x: Step, request: Request) -> dict[str, Any]:
     s = mine(request)
     with s.lock:
-        s.step(x.minutes, x.auto)
+        s.visitor_step(x.minutes, x.auto)
         return s.state()
 
 
@@ -180,7 +186,7 @@ def approve(x: Act, request: Request) -> Decision:
     """Carry out an action if the safety layer allows it. The operator cannot override the safety layer."""
     s = mine(request)
     with s.lock:
-        ok, detail = s.decide(known(x.action))
+        ok, detail = s.visitor_decide(known(x.action))
         MONITOR.decisions["approved" if ok else "blocked"] += 1
         return Decision(ok=ok, detail=detail, state=s.state())
 
@@ -189,7 +195,7 @@ def approve(x: Act, request: Request) -> Decision:
 def reject(request: Request) -> dict[str, Any]:
     s = mine(request)
     with s.lock:
-        s.reject()
+        s.visitor_reject()
         MONITOR.decisions["rejected"] += 1
         return s.state()
 
