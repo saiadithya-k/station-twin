@@ -34,7 +34,7 @@ New random evenings are easy: they look like the training data. Version 2 also t
 The shield decides with estimates. A separate monitor compares every order with the *true* crowd, and counts broken rules and orders that were only wrong because the cameras were.
 
 ## 8. Statistics
-The comparisons were fixed in code before the final run. Each uses the same evenings for both policies, a sign-flip test, and Holm's correction, because eleven tests give eleven chances to be lucky.
+The comparisons were fixed in code before the final run. Each uses the same evenings for both policies, a sign-flip test, and Holm's correction, because many tests give many chances to be lucky.
 
 ## 9. Production
 The dashboard no longer needs PyTorch: the network was rewritten in NumPy and gives the same output. Visitors have separate sessions. Model files carry hashes, and the server refuses a file that does not match.

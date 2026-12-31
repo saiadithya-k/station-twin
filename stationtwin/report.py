@@ -35,6 +35,7 @@ NAMES = {
     "search_single": "Search on one twin",
     "search": "Search on the twin ensemble",
     "search_no_forecast": "Search, forecast removed",
+    "habit_search": "Habit + ensemble search",
     "oracle": "Search with perfect knowledge",
 }
 COLOUR = {
@@ -50,6 +51,7 @@ COLOUR = {
     "search_single": AQUA,
     "search": AQUA,
     "search_no_forecast": AQUA,
+    "habit_search": AQUA,
     "oracle": GREY,
 }
 METRICS = {
@@ -69,6 +71,8 @@ PLANNED = [
     ("habit_forecast", "habit_reactive", "Forecast vs reacting, both on top of the habit"),
     ("reactive_tuned", "gating", "Tuned reacting vs published gating"),
     ("habit", "forecast_tuned", "Habit alone vs forecast rule"),
+    ("habit_search", "habit_reactive", "Habit + ensemble search vs best simple method"),
+    ("habit_search", "habit", "Habit + ensemble search vs habit alone"),
     ("search", "habit_reactive", "Ensemble search vs best simple method"),
     ("search", "search_single", "Ensemble search vs one twin"),
     ("search", "rl", "Ensemble search vs RL"),
@@ -251,6 +255,7 @@ def main_tables(T: list[str], S: dict) -> None:
             "rl",
             "search_single",
             "search",
+            "habit_search",
             "oracle",
         )
         if p in pol
@@ -301,7 +306,7 @@ def sensitivity(T: list[str], S: dict) -> None:
         ],
     )
     S["sensitivity_search_vs_simple"] = {
-        c: compare(d[d.condition == c], "search", "habit_reactive") for c in con
+        c: compare(d[d.condition == c], "habit_search", "habit_reactive") for c in con
     }
     R = M / M.loc["no_action"] * 100
     fig, ax = plt.subplots(figsize=(11.5, 0.45 * len(pol) + 1.6))

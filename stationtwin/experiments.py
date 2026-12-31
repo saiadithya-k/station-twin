@@ -62,6 +62,7 @@ MAIN = [
     "search_single",
     "search",
     "search_no_forecast",
+    "habit_search",
     "oracle",
 ]
 CONDITIONS: dict[str, dict] = {
@@ -73,9 +74,9 @@ CONDITIONS: dict[str, dict] = {
     "demand_plus_20": dict(demand=1.2),
     "camera_error_double": dict(_camera_error=2.0),
 }
-SENS_POLICIES = ["no_action", "reactive_tuned", "forecast_tuned", "habit", "habit_reactive", "rl", "search"]
+SENS_POLICIES = ["no_action", "reactive_tuned", "forecast_tuned", "habit", "habit_reactive", "rl", "search", "habit_search"]
 SENS_SCENARIOS = ["festival", "platform_change", "long_delay", "fob_closed"]
-STRESS_POLICIES = ["no_action", "habit_reactive", "search"]
+STRESS_POLICIES = ["no_action", "habit_reactive", "habit_search"]
 STRESSES: dict[str, dict] = {
     **{f"demand_{m}": dict(demand=m) for m in (1.0, 1.25, 1.5, 1.75, 2.0)},
     **{f"cameras_lost_{int(m * 100)}": dict(demand=1.0, _camera_loss=m) for m in (0.3, 0.6, 0.9)},
@@ -137,6 +138,8 @@ def make(policy: str):
 
             _cache[policy] = RLPolicy("rl", True)
         return _cache[policy], fc, {}
+    if policy == "habit_search":
+        return Preventive(parse(t["search"]), policy), fc, {}
     if policy.startswith("search") or policy == "oracle":
         p = parse(t["search"])
         if policy == "search_no_forecast":
