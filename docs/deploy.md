@@ -16,7 +16,7 @@
 - `/metrics`: request counts and times, decisions, and how well the forecast band is holding, in Prometheus format
 
 ## Free hosting (not published yet)
-The server needs about 270 MB of memory, so it should fit a 512 MB free plan. Free plans sleep when idle and have slow processors, so the first visit takes longer.
+The server needs about 215 MB of memory, so it should fit a 512 MB free plan. Free plans sleep when idle and have slow processors, so the first visit takes longer.
 
 - **Render:** `render.yaml` describes the service. Connect the GitHub repository and choose Blueprint.
 - **Hugging Face Spaces:** create a Docker Space, push the repository, and add `sdk: docker` and `app_port: 8000` to the README header it asks for.

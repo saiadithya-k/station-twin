@@ -57,7 +57,13 @@ The fast simulator is compared with published walking speeds and with a detailed
 The recommendation is fixed first. Then text is written from a fact sheet. A checker reads every number, source and action name in the text and throws the text away if one is unsupported. So even if a language model invents something, the operator does not see it, except when a wrong number happens to equal another true one on the sheet.
 
 ## What came out
-@@LEARN_RESULT@@
+- Acting on a forecast helped the plain rule: 32% less dangerous crowding than reacting at the limit.
+- One habit, announcing platforms coach by coach, did better than that. The RL agent only learned the same habit.
+- Simulation search was best on average, but its lead over "habit + reactive rule" was modest and not robust.
+- Three twins were not clearly better than one.
+- Almost everything depends on passengers following coach calls, and nothing copes with much more than 25% extra demand.
+
+Details: `docs/report.md`.
 
 ## Words to know
 | Word | Meaning |

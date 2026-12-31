@@ -1,2023 +1,2322 @@
 {
- "runs_per_scenario": 30,
+ "evenings_per_scenario": 40,
  "means": {
-  "normal": {
+  "crowded": {
    "no_action": {
-    "peak_density": 2.748,
-    "minutes_over_limit": 0.3,
-    "danger_person_min": 71.719,
-    "people_exposed": 33.767,
-    "wait_min": 0.009,
-    "missed_trains": 35.567,
+    "danger_person_min": 1716.347,
+    "people_exposed": 1582.65,
+    "minutes_over_limit": 7.771,
+    "peak_density": 5.62,
+    "missed_trains": 73.229,
+    "wait_min": 0.124,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.029
    },
    "reactive_limit": {
-    "peak_density": 2.74,
-    "minutes_over_limit": 0.267,
-    "danger_person_min": 59.353,
-    "people_exposed": 30.967,
-    "wait_min": 0.009,
-    "missed_trains": 35.567,
-    "actions": 0.367,
-    "decision_ms": 0.049
+    "danger_person_min": 1488.847,
+    "people_exposed": 1500.417,
+    "minutes_over_limit": 6.596,
+    "peak_density": 5.499,
+    "missed_trains": 72.383,
+    "wait_min": 0.137,
+    "actions": 6.746,
+    "decision_ms": 0.085
+   },
+   "gating": {
+    "danger_person_min": 1620.212,
+    "people_exposed": 1518.129,
+    "minutes_over_limit": 7.425,
+    "peak_density": 5.603,
+    "missed_trains": 76.171,
+    "wait_min": 0.212,
+    "actions": 6.062,
+    "decision_ms": 0.066
    },
    "reactive_tuned": {
-    "peak_density": 2.764,
-    "minutes_over_limit": 0.433,
-    "danger_person_min": 88.433,
-    "people_exposed": 45.267,
-    "wait_min": 0.014,
-    "missed_trains": 36.333,
-    "actions": 3.267,
-    "decision_ms": 0.031
+    "danger_person_min": 1488.847,
+    "people_exposed": 1500.417,
+    "minutes_over_limit": 6.596,
+    "peak_density": 5.499,
+    "missed_trains": 72.383,
+    "wait_min": 0.137,
+    "actions": 6.746,
+    "decision_ms": 0.089
    },
-   "forecast_at_limit": {
-    "peak_density": 2.754,
-    "minutes_over_limit": 0.267,
-    "danger_person_min": 65.906,
-    "people_exposed": 32.367,
-    "wait_min": 0.009,
-    "missed_trains": 35.567,
-    "actions": 0.467,
-    "decision_ms": 0.063
+   "forecast_tuned": {
+    "danger_person_min": 1010.272,
+    "people_exposed": 878.317,
+    "minutes_over_limit": 4.433,
+    "peak_density": 5.039,
+    "missed_trains": 69.592,
+    "wait_min": 0.2,
+    "actions": 10.0,
+    "decision_ms": 0.137
    },
-   "forecast_rule": {
-    "peak_density": 2.747,
-    "minutes_over_limit": 0.3,
-    "danger_person_min": 70.472,
-    "people_exposed": 33.2,
-    "wait_min": 0.014,
-    "missed_trains": 35.567,
-    "actions": 0.533,
-    "decision_ms": 0.075
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 3.131,
-    "minutes_over_limit": 0.833,
-    "danger_person_min": 190.414,
-    "people_exposed": 87.0,
-    "wait_min": 0.03,
-    "missed_trains": 35.6,
-    "actions": 2.1,
-    "decision_ms": 0.072
-   },
-   "oracle_rule": {
-    "peak_density": 2.252,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.015,
-    "missed_trains": 35.867,
-    "actions": 2.533,
-    "decision_ms": 0.065
-   },
-   "always_stagger": {
-    "peak_density": 1.775,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.001,
-    "missed_trains": 35.367,
+   "habit": {
+    "danger_person_min": 673.069,
+    "people_exposed": 420.7,
+    "minutes_over_limit": 2.733,
+    "peak_density": 4.325,
+    "missed_trains": 67.838,
+    "wait_min": 0.042,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.034
    },
-   "stagger_reactive": {
-    "peak_density": 1.794,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.001,
-    "missed_trains": 35.367,
-    "actions": 2.0,
-    "decision_ms": 0.046
+   "habit_reactive": {
+    "danger_person_min": 495.524,
+    "people_exposed": 374.175,
+    "minutes_over_limit": 2.079,
+    "peak_density": 4.287,
+    "missed_trains": 67.358,
+    "wait_min": 0.057,
+    "actions": 2.837,
+    "decision_ms": 0.121
    },
-   "stagger_forecast": {
-    "peak_density": 1.771,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.001,
-    "missed_trains": 35.367,
-    "actions": 1.067,
-    "decision_ms": 0.104
+   "habit_forecast": {
+    "danger_person_min": 673.187,
+    "people_exposed": 423.812,
+    "minutes_over_limit": 2.625,
+    "peak_density": 4.347,
+    "missed_trains": 67.458,
+    "wait_min": 0.104,
+    "actions": 3.638,
+    "decision_ms": 0.151
    },
    "rl": {
-    "peak_density": 1.774,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.001,
-    "missed_trains": 25.6,
-    "actions": 8.167,
-    "decision_ms": 1.433
+    "danger_person_min": 674.013,
+    "people_exposed": 421.062,
+    "minutes_over_limit": 2.733,
+    "peak_density": 4.326,
+    "missed_trains": 67.842,
+    "wait_min": 0.041,
+    "actions": 2.0,
+    "decision_ms": 2.0
    },
-   "rl_no_forecast": {
-    "peak_density": 2.046,
-    "minutes_over_limit": 0.0,
-    "danger_person_min": 0.0,
-    "people_exposed": 0.0,
-    "wait_min": 0.002,
-    "missed_trains": 35.367,
-    "actions": 1.0,
-    "decision_ms": 1.572
+   "search_single": {
+    "danger_person_min": 415.988,
+    "people_exposed": 366.375,
+    "minutes_over_limit": 1.783,
+    "peak_density": 4.102,
+    "missed_trains": 52.354,
+    "wait_min": 0.166,
+    "actions": 12.096,
+    "decision_ms": 37.408
    },
    "search": {
-    "peak_density": 2.418,
-    "minutes_over_limit": 0.067,
-    "danger_person_min": 10.253,
-    "people_exposed": 8.033,
-    "wait_min": 0.006,
-    "missed_trains": 34.4,
-    "actions": 1.633,
-    "decision_ms": 18.989
+    "danger_person_min": 397.478,
+    "people_exposed": 354.304,
+    "minutes_over_limit": 1.842,
+    "peak_density": 4.067,
+    "missed_trains": 50.071,
+    "wait_min": 0.138,
+    "actions": 10.963,
+    "decision_ms": 40.126
    },
-   "search_no_uncertainty": {
-    "peak_density": 2.453,
-    "minutes_over_limit": 0.067,
-    "danger_person_min": 10.253,
-    "people_exposed": 8.033,
+   "search_no_forecast": {
+    "danger_person_min": 625.542,
+    "people_exposed": 598.4,
+    "minutes_over_limit": 2.933,
+    "peak_density": 4.693,
+    "missed_trains": 54.225,
+    "wait_min": 0.121,
+    "actions": 8.279,
+    "decision_ms": 13.564
+   },
+   "habit_search": {
+    "danger_person_min": 447.63,
+    "people_exposed": 360.129,
+    "minutes_over_limit": 1.938,
+    "peak_density": 4.056,
+    "missed_trains": 48.692,
+    "wait_min": 0.142,
+    "actions": 11.088,
+    "decision_ms": 40.89
+   },
+   "oracle": {
+    "danger_person_min": 294.06,
+    "people_exposed": 258.971,
+    "minutes_over_limit": 1.379,
+    "peak_density": 3.817,
+    "missed_trains": 43.471,
+    "wait_min": 0.148,
+    "actions": 7.521,
+    "decision_ms": 24.535
+   }
+  },
+  "normal": {
+   "no_action": {
+    "danger_person_min": 8.66,
+    "people_exposed": 18.975,
+    "minutes_over_limit": 0.05,
+    "peak_density": 2.652,
+    "missed_trains": 33.425,
+    "wait_min": 0.009,
+    "actions": 0.0,
+    "decision_ms": 0.018
+   },
+   "reactive_limit": {
+    "danger_person_min": 8.66,
+    "people_exposed": 18.975,
+    "minutes_over_limit": 0.05,
+    "peak_density": 2.652,
+    "missed_trains": 33.425,
+    "wait_min": 0.009,
+    "actions": 0.0,
+    "decision_ms": 0.079
+   },
+   "gating": {
+    "danger_person_min": 8.66,
+    "people_exposed": 18.975,
+    "minutes_over_limit": 0.05,
+    "peak_density": 2.652,
+    "missed_trains": 33.475,
+    "wait_min": 0.011,
+    "actions": 0.3,
+    "decision_ms": 0.06
+   },
+   "reactive_tuned": {
+    "danger_person_min": 8.66,
+    "people_exposed": 18.975,
+    "minutes_over_limit": 0.05,
+    "peak_density": 2.652,
+    "missed_trains": 33.425,
+    "wait_min": 0.009,
+    "actions": 0.0,
+    "decision_ms": 0.077
+   },
+   "forecast_tuned": {
+    "danger_person_min": 8.66,
+    "people_exposed": 18.975,
+    "minutes_over_limit": 0.05,
+    "peak_density": 2.637,
+    "missed_trains": 33.425,
+    "wait_min": 0.009,
+    "actions": 0.1,
+    "decision_ms": 0.113
+   },
+   "habit": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 1.754,
+    "missed_trains": 33.35,
+    "wait_min": 0.002,
+    "actions": 1.0,
+    "decision_ms": 0.025
+   },
+   "habit_reactive": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 1.754,
+    "missed_trains": 33.35,
+    "wait_min": 0.002,
+    "actions": 1.0,
+    "decision_ms": 0.089
+   },
+   "habit_forecast": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 1.754,
+    "missed_trains": 33.35,
+    "wait_min": 0.002,
+    "actions": 1.0,
+    "decision_ms": 0.122
+   },
+   "rl": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 1.755,
+    "missed_trains": 33.35,
+    "wait_min": 0.002,
+    "actions": 2.0,
+    "decision_ms": 1.589
+   },
+   "search_single": {
+    "danger_person_min": 1.387,
+    "people_exposed": 5.325,
+    "minutes_over_limit": 0.0,
+    "peak_density": 2.32,
+    "missed_trains": 31.625,
     "wait_min": 0.006,
-    "missed_trains": 34.0,
-    "actions": 1.867,
-    "decision_ms": 10.49
+    "actions": 1.925,
+    "decision_ms": 5.524
+   },
+   "search": {
+    "danger_person_min": 1.387,
+    "people_exposed": 5.325,
+    "minutes_over_limit": 0.0,
+    "peak_density": 2.339,
+    "missed_trains": 31.625,
+    "wait_min": 0.006,
+    "actions": 1.1,
+    "decision_ms": 4.508
+   },
+   "search_no_forecast": {
+    "danger_person_min": 2.769,
+    "people_exposed": 10.175,
+    "minutes_over_limit": 0.025,
+    "peak_density": 2.614,
+    "missed_trains": 32.85,
+    "wait_min": 0.009,
+    "actions": 0.475,
+    "decision_ms": 0.834
+   },
+   "habit_search": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 1.772,
+    "missed_trains": 31.65,
+    "wait_min": 0.002,
+    "actions": 1.8,
+    "decision_ms": 8.168
+   },
+   "oracle": {
+    "danger_person_min": 0.0,
+    "people_exposed": 0.0,
+    "minutes_over_limit": 0.0,
+    "peak_density": 2.316,
+    "missed_trains": 30.075,
+    "wait_min": 0.007,
+    "actions": 0.65,
+    "decision_ms": 3.232
    }
   },
   "festival": {
    "no_action": {
-    "peak_density": 5.886,
-    "minutes_over_limit": 26.4,
-    "danger_person_min": 7612.553,
-    "people_exposed": 2108.733,
-    "wait_min": 0.641,
-    "missed_trains": 209.433,
+    "danger_person_min": 2317.352,
+    "people_exposed": 2097.775,
+    "minutes_over_limit": 10.325,
+    "peak_density": 5.763,
+    "missed_trains": 95.775,
+    "wait_min": 0.157,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.021
    },
    "reactive_limit": {
-    "peak_density": 5.733,
-    "minutes_over_limit": 13.167,
-    "danger_person_min": 4306.989,
-    "people_exposed": 1612.667,
-    "wait_min": 0.333,
-    "missed_trains": 95.067,
-    "actions": 11.767,
-    "decision_ms": 0.057
+    "danger_person_min": 1956.333,
+    "people_exposed": 1938.4,
+    "minutes_over_limit": 8.2,
+    "peak_density": 5.668,
+    "missed_trains": 92.6,
+    "wait_min": 0.164,
+    "actions": 8.45,
+    "decision_ms": 0.07
+   },
+   "gating": {
+    "danger_person_min": 2177.99,
+    "people_exposed": 1997.975,
+    "minutes_over_limit": 9.775,
+    "peak_density": 5.75,
+    "missed_trains": 100.375,
+    "wait_min": 0.299,
+    "actions": 7.75,
+    "decision_ms": 0.067
    },
    "reactive_tuned": {
-    "peak_density": 5.694,
-    "minutes_over_limit": 12.733,
-    "danger_person_min": 4092.189,
-    "people_exposed": 1333.8,
-    "wait_min": 0.945,
-    "missed_trains": 98.067,
-    "actions": 21.5,
-    "decision_ms": 0.04
+    "danger_person_min": 1956.333,
+    "people_exposed": 1938.4,
+    "minutes_over_limit": 8.2,
+    "peak_density": 5.668,
+    "missed_trains": 92.6,
+    "wait_min": 0.164,
+    "actions": 8.45,
+    "decision_ms": 0.08
    },
-   "forecast_at_limit": {
-    "peak_density": 5.566,
-    "minutes_over_limit": 15.633,
-    "danger_person_min": 5187.881,
-    "people_exposed": 1487.733,
-    "wait_min": 1.114,
-    "missed_trains": 95.633,
-    "actions": 21.133,
-    "decision_ms": 0.085
+   "forecast_tuned": {
+    "danger_person_min": 1409.752,
+    "people_exposed": 1172.125,
+    "minutes_over_limit": 6.05,
+    "peak_density": 5.213,
+    "missed_trains": 88.675,
+    "wait_min": 0.269,
+    "actions": 13.15,
+    "decision_ms": 0.156
    },
-   "forecast_rule": {
-    "peak_density": 5.123,
-    "minutes_over_limit": 9.3,
-    "danger_person_min": 3051.339,
-    "people_exposed": 879.7,
-    "wait_min": 0.417,
-    "missed_trains": 97.5,
-    "actions": 16.533,
-    "decision_ms": 0.078
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.486,
-    "minutes_over_limit": 15.833,
-    "danger_person_min": 6296.536,
-    "people_exposed": 1337.233,
-    "wait_min": 1.53,
-    "missed_trains": 130.933,
-    "actions": 25.133,
-    "decision_ms": 0.088
-   },
-   "oracle_rule": {
-    "peak_density": 5.005,
-    "minutes_over_limit": 11.1,
-    "danger_person_min": 3921.297,
-    "people_exposed": 941.067,
-    "wait_min": 1.468,
-    "missed_trains": 103.267,
-    "actions": 26.367,
-    "decision_ms": 0.084
-   },
-   "always_stagger": {
-    "peak_density": 3.849,
-    "minutes_over_limit": 6.467,
-    "danger_person_min": 2284.419,
-    "people_exposed": 450.1,
-    "wait_min": 0.148,
-    "missed_trains": 106.133,
+   "habit": {
+    "danger_person_min": 968.004,
+    "people_exposed": 693.95,
+    "minutes_over_limit": 4.125,
+    "peak_density": 4.855,
+    "missed_trains": 86.65,
+    "wait_min": 0.051,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.036
    },
-   "stagger_reactive": {
-    "peak_density": 4.338,
-    "minutes_over_limit": 8.467,
-    "danger_person_min": 3240.014,
-    "people_exposed": 632.233,
-    "wait_min": 0.892,
-    "missed_trains": 94.5,
-    "actions": 14.2,
-    "decision_ms": 0.042
+   "habit_reactive": {
+    "danger_person_min": 716.075,
+    "people_exposed": 630.925,
+    "minutes_over_limit": 3.225,
+    "peak_density": 4.821,
+    "missed_trains": 85.075,
+    "wait_min": 0.068,
+    "actions": 3.65,
+    "decision_ms": 0.124
    },
-   "stagger_forecast": {
-    "peak_density": 4.014,
-    "minutes_over_limit": 6.6,
-    "danger_person_min": 3233.678,
-    "people_exposed": 494.7,
-    "wait_min": 0.375,
-    "missed_trains": 104.967,
-    "actions": 7.1,
-    "decision_ms": 0.12
+   "habit_forecast": {
+    "danger_person_min": 1224.096,
+    "people_exposed": 761.7,
+    "minutes_over_limit": 4.575,
+    "peak_density": 4.925,
+    "missed_trains": 87.75,
+    "wait_min": 0.175,
+    "actions": 4.85,
+    "decision_ms": 0.135
    },
    "rl": {
-    "peak_density": 3.849,
-    "minutes_over_limit": 6.433,
-    "danger_person_min": 2282.294,
-    "people_exposed": 449.733,
-    "wait_min": 0.148,
-    "missed_trains": 97.233,
-    "actions": 5.3,
-    "decision_ms": 1.644
+    "danger_person_min": 967.665,
+    "people_exposed": 691.8,
+    "minutes_over_limit": 4.125,
+    "peak_density": 4.855,
+    "missed_trains": 86.675,
+    "wait_min": 0.051,
+    "actions": 2.0,
+    "decision_ms": 2.078
    },
-   "rl_no_forecast": {
-    "peak_density": 4.236,
-    "minutes_over_limit": 10.067,
-    "danger_person_min": 3493.247,
-    "people_exposed": 632.2,
-    "wait_min": 0.273,
-    "missed_trains": 145.267,
-    "actions": 1.0,
-    "decision_ms": 1.953
+   "search_single": {
+    "danger_person_min": 548.742,
+    "people_exposed": 565.85,
+    "minutes_over_limit": 2.7,
+    "peak_density": 4.248,
+    "missed_trains": 70.475,
+    "wait_min": 0.272,
+    "actions": 16.025,
+    "decision_ms": 49.417
    },
    "search": {
-    "peak_density": 4.524,
-    "minutes_over_limit": 8.967,
-    "danger_person_min": 2909.053,
-    "people_exposed": 758.767,
-    "wait_min": 0.511,
-    "missed_trains": 142.633,
-    "actions": 14.267,
-    "decision_ms": 68.017
+    "danger_person_min": 578.752,
+    "people_exposed": 607.45,
+    "minutes_over_limit": 2.975,
+    "peak_density": 4.233,
+    "missed_trains": 65.375,
+    "wait_min": 0.255,
+    "actions": 14.7,
+    "decision_ms": 40.76
    },
-   "search_no_uncertainty": {
-    "peak_density": 4.416,
-    "minutes_over_limit": 9.6,
-    "danger_person_min": 2859.475,
-    "people_exposed": 746.9,
-    "wait_min": 0.533,
-    "missed_trains": 133.267,
-    "actions": 15.567,
-    "decision_ms": 46.106
+   "search_no_forecast": {
+    "danger_person_min": 802.977,
+    "people_exposed": 758.3,
+    "minutes_over_limit": 3.675,
+    "peak_density": 4.823,
+    "missed_trains": 63.775,
+    "wait_min": 0.19,
+    "actions": 11.725,
+    "decision_ms": 17.48
+   },
+   "habit_search": {
+    "danger_person_min": 649.323,
+    "people_exposed": 621.75,
+    "minutes_over_limit": 3.15,
+    "peak_density": 4.354,
+    "missed_trains": 58.7,
+    "wait_min": 0.238,
+    "actions": 15.05,
+    "decision_ms": 56.754
+   },
+   "oracle": {
+    "danger_person_min": 431.902,
+    "people_exposed": 384.975,
+    "minutes_over_limit": 2.075,
+    "peak_density": 3.883,
+    "missed_trains": 46.0,
+    "wait_min": 0.164,
+    "actions": 9.9,
+    "decision_ms": 28.965
    }
   },
   "platform_change": {
    "no_action": {
-    "peak_density": 5.677,
-    "minutes_over_limit": 17.033,
-    "danger_person_min": 3777.4,
-    "people_exposed": 1346.667,
-    "wait_min": 0.198,
-    "missed_trains": 78.533,
+    "danger_person_min": 1600.469,
+    "people_exposed": 1424.5,
+    "minutes_over_limit": 7.125,
+    "peak_density": 5.601,
+    "missed_trains": 65.525,
+    "wait_min": 0.104,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.024
    },
    "reactive_limit": {
-    "peak_density": 5.606,
-    "minutes_over_limit": 10.2,
-    "danger_person_min": 2485.367,
-    "people_exposed": 1051.2,
-    "wait_min": 0.163,
-    "missed_trains": 62.733,
-    "actions": 9.967,
-    "decision_ms": 0.047
+    "danger_person_min": 1396.294,
+    "people_exposed": 1334.275,
+    "minutes_over_limit": 6.1,
+    "peak_density": 5.439,
+    "missed_trains": 65.4,
+    "wait_min": 0.102,
+    "actions": 5.625,
+    "decision_ms": 0.092
+   },
+   "gating": {
+    "danger_person_min": 1476.46,
+    "people_exposed": 1366.85,
+    "minutes_over_limit": 6.875,
+    "peak_density": 5.578,
+    "missed_trains": 67.05,
+    "wait_min": 0.171,
+    "actions": 4.925,
+    "decision_ms": 0.065
    },
    "reactive_tuned": {
-    "peak_density": 5.613,
-    "minutes_over_limit": 9.067,
-    "danger_person_min": 2277.286,
-    "people_exposed": 858.767,
-    "wait_min": 0.561,
-    "missed_trains": 70.1,
-    "actions": 19.033,
-    "decision_ms": 0.043
-   },
-   "forecast_at_limit": {
-    "peak_density": 5.614,
-    "minutes_over_limit": 10.467,
-    "danger_person_min": 2624.583,
-    "people_exposed": 968.033,
-    "wait_min": 0.529,
-    "missed_trains": 60.867,
-    "actions": 16.4,
+    "danger_person_min": 1396.294,
+    "people_exposed": 1334.275,
+    "minutes_over_limit": 6.1,
+    "peak_density": 5.439,
+    "missed_trains": 65.4,
+    "wait_min": 0.102,
+    "actions": 5.625,
     "decision_ms": 0.078
    },
-   "forecast_rule": {
-    "peak_density": 4.994,
-    "minutes_over_limit": 7.267,
-    "danger_person_min": 1836.981,
-    "people_exposed": 535.133,
-    "wait_min": 0.228,
-    "missed_trains": 58.733,
-    "actions": 12.167,
-    "decision_ms": 0.087
+   "forecast_tuned": {
+    "danger_person_min": 1014.263,
+    "people_exposed": 763.425,
+    "minutes_over_limit": 4.275,
+    "peak_density": 5.14,
+    "missed_trains": 61.8,
+    "wait_min": 0.164,
+    "actions": 9.025,
+    "decision_ms": 0.132
    },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.369,
-    "minutes_over_limit": 7.833,
-    "danger_person_min": 1914.964,
-    "people_exposed": 704.633,
-    "wait_min": 0.596,
-    "missed_trains": 57.633,
-    "actions": 17.367,
-    "decision_ms": 0.074
-   },
-   "oracle_rule": {
-    "peak_density": 4.499,
-    "minutes_over_limit": 5.567,
-    "danger_person_min": 1604.653,
-    "people_exposed": 402.267,
-    "wait_min": 0.747,
-    "missed_trains": 63.4,
-    "actions": 23.9,
-    "decision_ms": 0.079
-   },
-   "always_stagger": {
-    "peak_density": 3.661,
-    "minutes_over_limit": 2.667,
-    "danger_person_min": 787.217,
-    "people_exposed": 184.033,
-    "wait_min": 0.03,
-    "missed_trains": 65.767,
+   "habit": {
+    "danger_person_min": 546.248,
+    "people_exposed": 324.25,
+    "minutes_over_limit": 2.375,
+    "peak_density": 4.203,
+    "missed_trains": 60.875,
+    "wait_min": 0.032,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.037
    },
-   "stagger_reactive": {
-    "peak_density": 3.979,
-    "minutes_over_limit": 2.7,
-    "danger_person_min": 727.897,
-    "people_exposed": 244.767,
-    "wait_min": 0.327,
-    "missed_trains": 60.467,
-    "actions": 11.467,
-    "decision_ms": 0.038
+   "habit_reactive": {
+    "danger_person_min": 389.94,
+    "people_exposed": 276.925,
+    "minutes_over_limit": 1.625,
+    "peak_density": 4.154,
+    "missed_trains": 60.175,
+    "wait_min": 0.037,
+    "actions": 2.575,
+    "decision_ms": 0.133
    },
-   "stagger_forecast": {
-    "peak_density": 3.705,
-    "minutes_over_limit": 2.5,
-    "danger_person_min": 702.656,
-    "people_exposed": 188.467,
-    "wait_min": 0.063,
-    "missed_trains": 59.367,
-    "actions": 4.0,
-    "decision_ms": 0.114
+   "habit_forecast": {
+    "danger_person_min": 446.794,
+    "people_exposed": 306.3,
+    "minutes_over_limit": 1.975,
+    "peak_density": 4.242,
+    "missed_trains": 60.225,
+    "wait_min": 0.073,
+    "actions": 3.125,
+    "decision_ms": 0.126
    },
    "rl": {
-    "peak_density": 3.526,
-    "minutes_over_limit": 2.333,
-    "danger_person_min": 717.247,
-    "people_exposed": 165.6,
-    "wait_min": 0.026,
-    "missed_trains": 59.533,
-    "actions": 6.233,
-    "decision_ms": 1.568
-   },
-   "rl_no_forecast": {
-    "peak_density": 3.801,
-    "minutes_over_limit": 3.367,
-    "danger_person_min": 925.386,
-    "people_exposed": 240.167,
-    "wait_min": 0.038,
-    "missed_trains": 65.6,
+    "danger_person_min": 547.125,
+    "people_exposed": 325.2,
+    "minutes_over_limit": 2.4,
+    "peak_density": 4.206,
+    "missed_trains": 60.875,
+    "wait_min": 0.031,
     "actions": 2.0,
-    "decision_ms": 2.032
+    "decision_ms": 2.216
+   },
+   "search_single": {
+    "danger_person_min": 423.017,
+    "people_exposed": 342.3,
+    "minutes_over_limit": 1.85,
+    "peak_density": 4.051,
+    "missed_trains": 47.5,
+    "wait_min": 0.102,
+    "actions": 11.65,
+    "decision_ms": 37.694
    },
    "search": {
-    "peak_density": 3.865,
-    "minutes_over_limit": 3.367,
-    "danger_person_min": 809.044,
-    "people_exposed": 280.933,
-    "wait_min": 0.156,
-    "missed_trains": 57.833,
-    "actions": 10.0,
-    "decision_ms": 94.799
+    "danger_person_min": 355.152,
+    "people_exposed": 253.825,
+    "minutes_over_limit": 1.475,
+    "peak_density": 4.089,
+    "missed_trains": 43.55,
+    "wait_min": 0.072,
+    "actions": 9.65,
+    "decision_ms": 42.554
    },
-   "search_no_uncertainty": {
-    "peak_density": 3.889,
-    "minutes_over_limit": 2.933,
-    "danger_person_min": 855.289,
-    "people_exposed": 207.033,
-    "wait_min": 0.111,
-    "missed_trains": 51.767,
-    "actions": 11.033,
-    "decision_ms": 37.156
+   "search_no_forecast": {
+    "danger_person_min": 595.875,
+    "people_exposed": 554.95,
+    "minutes_over_limit": 2.675,
+    "peak_density": 4.691,
+    "missed_trains": 50.375,
+    "wait_min": 0.064,
+    "actions": 7.775,
+    "decision_ms": 13.35
+   },
+   "habit_search": {
+    "danger_person_min": 308.519,
+    "people_exposed": 244.375,
+    "minutes_over_limit": 1.25,
+    "peak_density": 4.009,
+    "missed_trains": 45.0,
+    "wait_min": 0.081,
+    "actions": 9.9,
+    "decision_ms": 41.861
+   },
+   "oracle": {
+    "danger_person_min": 183.788,
+    "people_exposed": 161.975,
+    "minutes_over_limit": 0.825,
+    "peak_density": 3.683,
+    "missed_trains": 39.375,
+    "wait_min": 0.103,
+    "actions": 7.0,
+    "decision_ms": 24.69
    }
   },
   "two_trains": {
    "no_action": {
-    "peak_density": 5.569,
-    "minutes_over_limit": 16.833,
-    "danger_person_min": 4437.925,
-    "people_exposed": 1371.633,
-    "wait_min": 0.341,
-    "missed_trains": 95.267,
+    "danger_person_min": 1891.648,
+    "people_exposed": 1442.45,
+    "minutes_over_limit": 7.625,
+    "peak_density": 5.687,
+    "missed_trains": 66.625,
+    "wait_min": 0.121,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.028
    },
    "reactive_limit": {
-    "peak_density": 5.432,
-    "minutes_over_limit": 7.6,
-    "danger_person_min": 2007.761,
-    "people_exposed": 919.7,
-    "wait_min": 0.154,
-    "missed_trains": 62.1,
-    "actions": 6.567,
-    "decision_ms": 0.042
+    "danger_person_min": 1547.815,
+    "people_exposed": 1372.875,
+    "minutes_over_limit": 6.0,
+    "peak_density": 5.418,
+    "missed_trains": 66.725,
+    "wait_min": 0.099,
+    "actions": 5.725,
+    "decision_ms": 0.107
+   },
+   "gating": {
+    "danger_person_min": 1769.821,
+    "people_exposed": 1351.35,
+    "minutes_over_limit": 7.15,
+    "peak_density": 5.682,
+    "missed_trains": 70.375,
+    "wait_min": 0.226,
+    "actions": 4.7,
+    "decision_ms": 0.065
    },
    "reactive_tuned": {
-    "peak_density": 5.456,
-    "minutes_over_limit": 8.433,
-    "danger_person_min": 2253.631,
-    "people_exposed": 847.7,
-    "wait_min": 0.629,
-    "missed_trains": 70.433,
-    "actions": 18.7,
-    "decision_ms": 0.047
+    "danger_person_min": 1547.815,
+    "people_exposed": 1372.875,
+    "minutes_over_limit": 6.0,
+    "peak_density": 5.418,
+    "missed_trains": 66.725,
+    "wait_min": 0.099,
+    "actions": 5.725,
+    "decision_ms": 0.106
    },
-   "forecast_at_limit": {
-    "peak_density": 5.482,
-    "minutes_over_limit": 9.1,
-    "danger_person_min": 2396.689,
-    "people_exposed": 820.8,
-    "wait_min": 0.494,
-    "missed_trains": 69.333,
-    "actions": 16.267,
-    "decision_ms": 0.083
+   "forecast_tuned": {
+    "danger_person_min": 827.529,
+    "people_exposed": 652.65,
+    "minutes_over_limit": 3.325,
+    "peak_density": 4.774,
+    "missed_trains": 63.275,
+    "wait_min": 0.148,
+    "actions": 9.4,
+    "decision_ms": 0.142
    },
-   "forecast_rule": {
-    "peak_density": 5.076,
-    "minutes_over_limit": 6.633,
-    "danger_person_min": 1829.119,
-    "people_exposed": 582.533,
-    "wait_min": 0.265,
-    "missed_trains": 60.3,
-    "actions": 12.333,
-    "decision_ms": 0.087
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 4.98,
-    "minutes_over_limit": 8.6,
-    "danger_person_min": 2045.442,
-    "people_exposed": 766.133,
-    "wait_min": 0.714,
-    "missed_trains": 59.467,
-    "actions": 18.467,
-    "decision_ms": 0.077
-   },
-   "oracle_rule": {
-    "peak_density": 5.159,
-    "minutes_over_limit": 7.367,
-    "danger_person_min": 2205.158,
-    "people_exposed": 656.0,
-    "wait_min": 0.74,
-    "missed_trains": 68.767,
-    "actions": 22.9,
-    "decision_ms": 0.075
-   },
-   "always_stagger": {
-    "peak_density": 3.812,
-    "minutes_over_limit": 3.767,
-    "danger_person_min": 1015.456,
-    "people_exposed": 242.567,
-    "wait_min": 0.054,
-    "missed_trains": 61.267,
+   "habit": {
+    "danger_person_min": 716.271,
+    "people_exposed": 383.15,
+    "minutes_over_limit": 2.475,
+    "peak_density": 4.075,
+    "missed_trains": 62.825,
+    "wait_min": 0.043,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.033
    },
-   "stagger_reactive": {
-    "peak_density": 4.201,
-    "minutes_over_limit": 4.733,
-    "danger_person_min": 1621.517,
-    "people_exposed": 409.767,
-    "wait_min": 0.448,
-    "missed_trains": 68.2,
-    "actions": 10.667,
-    "decision_ms": 0.042
+   "habit_reactive": {
+    "danger_person_min": 466.858,
+    "people_exposed": 334.05,
+    "minutes_over_limit": 1.775,
+    "peak_density": 4.025,
+    "missed_trains": 62.25,
+    "wait_min": 0.04,
+    "actions": 2.575,
+    "decision_ms": 0.114
    },
-   "stagger_forecast": {
-    "peak_density": 4.133,
-    "minutes_over_limit": 3.567,
-    "danger_person_min": 838.481,
-    "people_exposed": 296.5,
-    "wait_min": 0.127,
-    "missed_trains": 56.633,
-    "actions": 6.167,
-    "decision_ms": 0.11
+   "habit_forecast": {
+    "danger_person_min": 567.279,
+    "people_exposed": 344.025,
+    "minutes_over_limit": 1.95,
+    "peak_density": 4.0,
+    "missed_trains": 61.75,
+    "wait_min": 0.089,
+    "actions": 3.725,
+    "decision_ms": 0.184
    },
    "rl": {
-    "peak_density": 3.814,
-    "minutes_over_limit": 3.767,
-    "danger_person_min": 1015.953,
-    "people_exposed": 247.6,
-    "wait_min": 0.054,
-    "missed_trains": 51.0,
-    "actions": 6.433,
-    "decision_ms": 1.517
+    "danger_person_min": 718.454,
+    "people_exposed": 386.15,
+    "minutes_over_limit": 2.45,
+    "peak_density": 4.076,
+    "missed_trains": 62.85,
+    "wait_min": 0.043,
+    "actions": 2.0,
+    "decision_ms": 2.274
    },
-   "rl_no_forecast": {
-    "peak_density": 4.138,
-    "minutes_over_limit": 4.333,
-    "danger_person_min": 1137.547,
-    "people_exposed": 310.467,
-    "wait_min": 0.062,
-    "missed_trains": 61.267,
-    "actions": 1.0,
-    "decision_ms": 1.946
+   "search_single": {
+    "danger_person_min": 256.079,
+    "people_exposed": 257.575,
+    "minutes_over_limit": 1.075,
+    "peak_density": 3.902,
+    "missed_trains": 54.5,
+    "wait_min": 0.233,
+    "actions": 11.95,
+    "decision_ms": 32.465
    },
    "search": {
-    "peak_density": 4.163,
-    "minutes_over_limit": 5.033,
-    "danger_person_min": 1419.922,
-    "people_exposed": 455.167,
-    "wait_min": 0.304,
-    "missed_trains": 69.1,
-    "actions": 10.667,
-    "decision_ms": 59.019
+    "danger_person_min": 276.935,
+    "people_exposed": 274.8,
+    "minutes_over_limit": 1.375,
+    "peak_density": 3.89,
+    "missed_trains": 52.35,
+    "wait_min": 0.186,
+    "actions": 10.075,
+    "decision_ms": 40.007
    },
-   "search_no_uncertainty": {
-    "peak_density": 4.155,
-    "minutes_over_limit": 4.633,
-    "danger_person_min": 1093.142,
-    "people_exposed": 406.133,
-    "wait_min": 0.26,
-    "missed_trains": 58.067,
-    "actions": 11.533,
-    "decision_ms": 28.555
+   "search_no_forecast": {
+    "danger_person_min": 638.962,
+    "people_exposed": 526.55,
+    "minutes_over_limit": 2.75,
+    "peak_density": 4.751,
+    "missed_trains": 54.8,
+    "wait_min": 0.144,
+    "actions": 7.125,
+    "decision_ms": 13.995
+   },
+   "habit_search": {
+    "danger_person_min": 280.042,
+    "people_exposed": 243.275,
+    "minutes_over_limit": 1.175,
+    "peak_density": 3.763,
+    "missed_trains": 49.575,
+    "wait_min": 0.176,
+    "actions": 10.725,
+    "decision_ms": 37.997
+   },
+   "oracle": {
+    "danger_person_min": 237.773,
+    "people_exposed": 260.5,
+    "minutes_over_limit": 1.275,
+    "peak_density": 3.735,
+    "missed_trains": 43.675,
+    "wait_min": 0.179,
+    "actions": 6.975,
+    "decision_ms": 23.092
    }
   },
   "long_delay": {
    "no_action": {
-    "peak_density": 5.553,
-    "minutes_over_limit": 17.967,
-    "danger_person_min": 4587.172,
-    "people_exposed": 1535.1,
-    "wait_min": 0.303,
-    "missed_trains": 90.6,
+    "danger_person_min": 1183.223,
+    "people_exposed": 1259.725,
+    "minutes_over_limit": 5.75,
+    "peak_density": 5.338,
+    "missed_trains": 64.7,
+    "wait_min": 0.092,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.035
    },
    "reactive_limit": {
-    "peak_density": 5.334,
-    "minutes_over_limit": 9.767,
-    "danger_person_min": 2658.7,
-    "people_exposed": 1127.9,
-    "wait_min": 0.201,
-    "missed_trains": 56.9,
-    "actions": 8.9,
-    "decision_ms": 0.051
+    "danger_person_min": 984.39,
+    "people_exposed": 1171.7,
+    "minutes_over_limit": 4.8,
+    "peak_density": 5.256,
+    "missed_trains": 65.025,
+    "wait_min": 0.096,
+    "actions": 4.65,
+    "decision_ms": 0.095
+   },
+   "gating": {
+    "danger_person_min": 1118.031,
+    "people_exposed": 1204.95,
+    "minutes_over_limit": 5.5,
+    "peak_density": 5.326,
+    "missed_trains": 68.025,
+    "wait_min": 0.163,
+    "actions": 5.0,
+    "decision_ms": 0.066
    },
    "reactive_tuned": {
-    "peak_density": 5.607,
-    "minutes_over_limit": 9.267,
-    "danger_person_min": 2059.819,
-    "people_exposed": 918.867,
-    "wait_min": 1.469,
-    "missed_trains": 60.9,
-    "actions": 18.333,
-    "decision_ms": 0.043
+    "danger_person_min": 984.39,
+    "people_exposed": 1171.7,
+    "minutes_over_limit": 4.8,
+    "peak_density": 5.256,
+    "missed_trains": 65.025,
+    "wait_min": 0.096,
+    "actions": 4.65,
+    "decision_ms": 0.1
    },
-   "forecast_at_limit": {
-    "peak_density": 5.524,
-    "minutes_over_limit": 9.967,
-    "danger_person_min": 2558.581,
-    "people_exposed": 970.733,
-    "wait_min": 0.702,
-    "missed_trains": 54.0,
-    "actions": 16.567,
-    "decision_ms": 0.09
+   "forecast_tuned": {
+    "danger_person_min": 646.26,
+    "people_exposed": 605.25,
+    "minutes_over_limit": 3.075,
+    "peak_density": 4.679,
+    "missed_trains": 62.1,
+    "wait_min": 0.131,
+    "actions": 8.1,
+    "decision_ms": 0.145
    },
-   "forecast_rule": {
-    "peak_density": 4.963,
-    "minutes_over_limit": 6.4,
-    "danger_person_min": 1478.9,
-    "people_exposed": 622.467,
-    "wait_min": 0.166,
-    "missed_trains": 56.4,
-    "actions": 12.133,
-    "decision_ms": 0.091
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.206,
-    "minutes_over_limit": 7.333,
-    "danger_person_min": 2067.969,
-    "people_exposed": 637.4,
-    "wait_min": 0.874,
-    "missed_trains": 57.733,
-    "actions": 17.867,
-    "decision_ms": 0.074
-   },
-   "oracle_rule": {
-    "peak_density": 4.502,
-    "minutes_over_limit": 6.433,
-    "danger_person_min": 1782.578,
-    "people_exposed": 565.033,
-    "wait_min": 1.09,
-    "missed_trains": 57.833,
-    "actions": 24.033,
-    "decision_ms": 0.083
-   },
-   "always_stagger": {
-    "peak_density": 3.515,
-    "minutes_over_limit": 2.867,
-    "danger_person_min": 560.364,
-    "people_exposed": 220.567,
-    "wait_min": 0.047,
-    "missed_trains": 58.167,
+   "habit": {
+    "danger_person_min": 363.237,
+    "people_exposed": 297.7,
+    "minutes_over_limit": 1.65,
+    "peak_density": 3.884,
+    "missed_trains": 61.35,
+    "wait_min": 0.025,
     "actions": 1.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.029
    },
-   "stagger_reactive": {
-    "peak_density": 4.193,
-    "minutes_over_limit": 4.333,
-    "danger_person_min": 1463.1,
-    "people_exposed": 391.5,
-    "wait_min": 1.142,
-    "missed_trains": 60.767,
-    "actions": 11.2,
-    "decision_ms": 0.037
+   "habit_reactive": {
+    "danger_person_min": 264.296,
+    "people_exposed": 259.675,
+    "minutes_over_limit": 1.15,
+    "peak_density": 3.806,
+    "missed_trains": 62.15,
+    "wait_min": 0.033,
+    "actions": 2.275,
+    "decision_ms": 0.128
    },
-   "stagger_forecast": {
-    "peak_density": 3.644,
-    "minutes_over_limit": 3.233,
-    "danger_person_min": 788.683,
-    "people_exposed": 257.6,
-    "wait_min": 0.119,
-    "missed_trains": 56.5,
-    "actions": 4.633,
-    "decision_ms": 0.114
+   "habit_forecast": {
+    "danger_person_min": 412.9,
+    "people_exposed": 304.275,
+    "minutes_over_limit": 1.65,
+    "peak_density": 3.938,
+    "missed_trains": 61.2,
+    "wait_min": 0.059,
+    "actions": 2.775,
+    "decision_ms": 0.173
    },
    "rl": {
-    "peak_density": 3.514,
-    "minutes_over_limit": 2.867,
-    "danger_person_min": 560.339,
-    "people_exposed": 220.567,
-    "wait_min": 0.047,
-    "missed_trains": 53.733,
-    "actions": 4.467,
-    "decision_ms": 1.726
+    "danger_person_min": 362.756,
+    "people_exposed": 297.25,
+    "minutes_over_limit": 1.65,
+    "peak_density": 3.884,
+    "missed_trains": 61.35,
+    "wait_min": 0.024,
+    "actions": 2.0,
+    "decision_ms": 2.012
    },
-   "rl_no_forecast": {
-    "peak_density": 3.752,
-    "minutes_over_limit": 3.767,
-    "danger_person_min": 748.839,
-    "people_exposed": 281.633,
-    "wait_min": 0.061,
-    "missed_trains": 58.267,
-    "actions": 1.0,
-    "decision_ms": 1.918
+   "search_single": {
+    "danger_person_min": 268.123,
+    "people_exposed": 268.525,
+    "minutes_over_limit": 1.225,
+    "peak_density": 3.947,
+    "missed_trains": 45.25,
+    "wait_min": 0.118,
+    "actions": 10.85,
+    "decision_ms": 37.396
    },
    "search": {
-    "peak_density": 3.534,
-    "minutes_over_limit": 2.167,
-    "danger_person_min": 438.439,
-    "people_exposed": 186.2,
-    "wait_min": 0.188,
-    "missed_trains": 54.533,
-    "actions": 10.367,
-    "decision_ms": 72.046
+    "danger_person_min": 227.335,
+    "people_exposed": 218.175,
+    "minutes_over_limit": 0.975,
+    "peak_density": 3.666,
+    "missed_trains": 44.925,
+    "wait_min": 0.065,
+    "actions": 9.825,
+    "decision_ms": 39.069
    },
-   "search_no_uncertainty": {
-    "peak_density": 3.818,
-    "minutes_over_limit": 4.4,
-    "danger_person_min": 963.983,
-    "people_exposed": 389.2,
-    "wait_min": 0.282,
-    "missed_trains": 71.9,
-    "actions": 11.4,
-    "decision_ms": 45.296
+   "search_no_forecast": {
+    "danger_person_min": 469.842,
+    "people_exposed": 565.275,
+    "minutes_over_limit": 2.525,
+    "peak_density": 4.628,
+    "missed_trains": 52.025,
+    "wait_min": 0.085,
+    "actions": 6.875,
+    "decision_ms": 13.04
+   },
+   "habit_search": {
+    "danger_person_min": 303.615,
+    "people_exposed": 275.1,
+    "minutes_over_limit": 1.35,
+    "peak_density": 3.651,
+    "missed_trains": 44.175,
+    "wait_min": 0.087,
+    "actions": 9.5,
+    "decision_ms": 40.036
+   },
+   "oracle": {
+    "danger_person_min": 145.923,
+    "people_exposed": 142.35,
+    "minutes_over_limit": 0.625,
+    "peak_density": 3.435,
+    "missed_trains": 42.325,
+    "wait_min": 0.127,
+    "actions": 7.25,
+    "decision_ms": 25.601
    }
   },
   "fob_closed": {
    "no_action": {
-    "peak_density": 5.765,
-    "minutes_over_limit": 19.133,
-    "danger_person_min": 5118.939,
-    "people_exposed": 1496.133,
-    "wait_min": 0.577,
-    "missed_trains": 125.467,
+    "danger_person_min": 1554.629,
+    "people_exposed": 1477.65,
+    "minutes_over_limit": 7.425,
+    "peak_density": 5.677,
+    "missed_trains": 58.25,
+    "wait_min": 0.162,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.036
    },
    "reactive_limit": {
-    "peak_density": 5.761,
-    "minutes_over_limit": 17.733,
-    "danger_person_min": 4672.219,
-    "people_exposed": 1389.3,
-    "wait_min": 0.766,
-    "missed_trains": 116.833,
-    "actions": 12.633,
-    "decision_ms": 0.05
+    "danger_person_min": 1577.294,
+    "people_exposed": 1497.4,
+    "minutes_over_limit": 7.5,
+    "peak_density": 5.679,
+    "missed_trains": 57.3,
+    "wait_min": 0.248,
+    "actions": 8.9,
+    "decision_ms": 0.074
    },
-   "reactive_tuned": {
-    "peak_density": 5.447,
-    "minutes_over_limit": 9.167,
-    "danger_person_min": 2212.736,
-    "people_exposed": 761.2,
-    "wait_min": 0.832,
-    "missed_trains": 68.333,
-    "actions": 21.9,
-    "decision_ms": 0.039
-   },
-   "forecast_at_limit": {
-    "peak_density": 5.636,
-    "minutes_over_limit": 12.267,
-    "danger_person_min": 3103.964,
-    "people_exposed": 1052.767,
-    "wait_min": 0.69,
-    "missed_trains": 68.833,
-    "actions": 17.167,
-    "decision_ms": 0.081
-   },
-   "forecast_rule": {
-    "peak_density": 5.183,
-    "minutes_over_limit": 11.267,
-    "danger_person_min": 3630.172,
-    "people_exposed": 821.1,
-    "wait_min": 0.51,
-    "missed_trains": 90.733,
-    "actions": 12.633,
-    "decision_ms": 0.076
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.014,
-    "minutes_over_limit": 8.4,
-    "danger_person_min": 2188.958,
-    "people_exposed": 686.333,
-    "wait_min": 0.704,
-    "missed_trains": 69.733,
-    "actions": 17.567,
+   "gating": {
+    "danger_person_min": 1539.248,
+    "people_exposed": 1467.975,
+    "minutes_over_limit": 7.35,
+    "peak_density": 5.663,
+    "missed_trains": 58.775,
+    "wait_min": 0.218,
+    "actions": 6.925,
     "decision_ms": 0.066
    },
-   "oracle_rule": {
-    "peak_density": 4.112,
-    "minutes_over_limit": 3.7,
-    "danger_person_min": 1113.519,
-    "people_exposed": 201.5,
-    "wait_min": 0.796,
-    "missed_trains": 54.433,
-    "actions": 16.9,
-    "decision_ms": 0.071
+   "reactive_tuned": {
+    "danger_person_min": 1577.294,
+    "people_exposed": 1497.4,
+    "minutes_over_limit": 7.5,
+    "peak_density": 5.679,
+    "missed_trains": 57.3,
+    "wait_min": 0.248,
+    "actions": 8.9,
+    "decision_ms": 0.087
    },
-   "always_stagger": {
-    "peak_density": 3.488,
-    "minutes_over_limit": 2.833,
-    "danger_person_min": 1001.333,
-    "people_exposed": 143.1,
-    "wait_min": 0.073,
-    "missed_trains": 60.1,
+   "forecast_tuned": {
+    "danger_person_min": 1155.706,
+    "people_exposed": 1054.125,
+    "minutes_over_limit": 5.125,
+    "peak_density": 5.138,
+    "missed_trains": 56.875,
+    "wait_min": 0.268,
+    "actions": 8.9,
+    "decision_ms": 0.126
+   },
+   "habit": {
+    "danger_person_min": 838.831,
+    "people_exposed": 429.75,
+    "minutes_over_limit": 3.05,
+    "peak_density": 4.444,
+    "missed_trains": 54.175,
+    "wait_min": 0.066,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.034
    },
-   "stagger_reactive": {
-    "peak_density": 3.712,
-    "minutes_over_limit": 3.233,
-    "danger_person_min": 1116.061,
-    "people_exposed": 173.3,
-    "wait_min": 0.347,
-    "missed_trains": 63.2,
-    "actions": 7.733,
-    "decision_ms": 0.043
+   "habit_reactive": {
+    "danger_person_min": 658.165,
+    "people_exposed": 393.0,
+    "minutes_over_limit": 2.525,
+    "peak_density": 4.438,
+    "missed_trains": 53.2,
+    "wait_min": 0.109,
+    "actions": 3.05,
+    "decision_ms": 0.124
    },
-   "stagger_forecast": {
-    "peak_density": 3.634,
-    "minutes_over_limit": 3.4,
-    "danger_person_min": 1107.033,
-    "people_exposed": 168.767,
-    "wait_min": 0.143,
-    "missed_trains": 62.4,
-    "actions": 3.833,
-    "decision_ms": 0.103
+   "habit_forecast": {
+    "danger_person_min": 755.556,
+    "people_exposed": 434.5,
+    "minutes_over_limit": 2.9,
+    "peak_density": 4.489,
+    "missed_trains": 52.25,
+    "wait_min": 0.134,
+    "actions": 3.475,
+    "decision_ms": 0.13
    },
    "rl": {
-    "peak_density": 3.488,
-    "minutes_over_limit": 2.833,
-    "danger_person_min": 1001.333,
-    "people_exposed": 143.1,
-    "wait_min": 0.073,
-    "missed_trains": 45.2,
-    "actions": 10.033,
-    "decision_ms": 0.862
+    "danger_person_min": 838.831,
+    "people_exposed": 429.75,
+    "minutes_over_limit": 3.05,
+    "peak_density": 4.444,
+    "missed_trains": 54.175,
+    "wait_min": 0.066,
+    "actions": 2.0,
+    "decision_ms": 1.203
    },
-   "rl_no_forecast": {
-    "peak_density": 3.488,
-    "minutes_over_limit": 2.833,
-    "danger_person_min": 1001.333,
-    "people_exposed": 143.1,
-    "wait_min": 0.073,
-    "missed_trains": 60.1,
-    "actions": 1.0,
-    "decision_ms": 0.792
+   "search_single": {
+    "danger_person_min": 671.494,
+    "people_exposed": 439.85,
+    "minutes_over_limit": 2.475,
+    "peak_density": 4.437,
+    "missed_trains": 40.325,
+    "wait_min": 0.178,
+    "actions": 8.525,
+    "decision_ms": 20.786
    },
    "search": {
-    "peak_density": 3.92,
-    "minutes_over_limit": 3.933,
-    "danger_person_min": 1241.056,
-    "people_exposed": 235.533,
-    "wait_min": 0.159,
-    "missed_trains": 55.167,
-    "actions": 5.933,
-    "decision_ms": 41.132
+    "danger_person_min": 637.873,
+    "people_exposed": 408.15,
+    "minutes_over_limit": 2.5,
+    "peak_density": 4.466,
+    "missed_trains": 40.1,
+    "wait_min": 0.138,
+    "actions": 8.35,
+    "decision_ms": 27.029
    },
-   "search_no_uncertainty": {
-    "peak_density": 3.997,
-    "minutes_over_limit": 4.067,
-    "danger_person_min": 1281.525,
-    "people_exposed": 257.233,
-    "wait_min": 0.199,
-    "missed_trains": 55.533,
-    "actions": 6.233,
-    "decision_ms": 17.15
+   "search_no_forecast": {
+    "danger_person_min": 690.227,
+    "people_exposed": 595.05,
+    "minutes_over_limit": 3.125,
+    "peak_density": 4.714,
+    "missed_trains": 44.475,
+    "wait_min": 0.154,
+    "actions": 5.7,
+    "decision_ms": 8.815
+   },
+   "habit_search": {
+    "danger_person_min": 775.929,
+    "people_exposed": 422.325,
+    "minutes_over_limit": 2.975,
+    "peak_density": 4.44,
+    "missed_trains": 41.4,
+    "wait_min": 0.17,
+    "actions": 8.075,
+    "decision_ms": 23.017
+   },
+   "oracle": {
+    "danger_person_min": 523.029,
+    "people_exposed": 336.1,
+    "minutes_over_limit": 2.075,
+    "peak_density": 4.259,
+    "missed_trains": 36.075,
+    "wait_min": 0.165,
+    "actions": 5.0,
+    "decision_ms": 13.274
    }
   },
   "faulty_sensors": {
    "no_action": {
-    "peak_density": 5.886,
-    "minutes_over_limit": 26.4,
-    "danger_person_min": 7612.553,
-    "people_exposed": 2108.733,
-    "wait_min": 0.641,
-    "missed_trains": 209.433,
+    "danger_person_min": 1750.762,
+    "people_exposed": 1793.8,
+    "minutes_over_limit": 8.375,
+    "peak_density": 5.652,
+    "missed_trains": 88.5,
+    "wait_min": 0.11,
     "actions": 0.0,
-    "decision_ms": 0.006
+    "decision_ms": 0.03
    },
    "reactive_limit": {
-    "peak_density": 5.701,
-    "minutes_over_limit": 14.033,
-    "danger_person_min": 4413.253,
-    "people_exposed": 1656.633,
-    "wait_min": 0.375,
-    "missed_trains": 94.933,
-    "actions": 12.1,
-    "decision_ms": 0.048
+    "danger_person_min": 1470.956,
+    "people_exposed": 1687.85,
+    "minutes_over_limit": 6.975,
+    "peak_density": 5.533,
+    "missed_trains": 87.25,
+    "wait_min": 0.115,
+    "actions": 7.125,
+    "decision_ms": 0.07
    },
-   "reactive_tuned": {
-    "peak_density": 5.513,
-    "minutes_over_limit": 12.5,
-    "danger_person_min": 4131.928,
-    "people_exposed": 1231.133,
-    "wait_min": 1.271,
-    "missed_trains": 115.067,
-    "actions": 22.3,
-    "decision_ms": 0.04
-   },
-   "forecast_at_limit": {
-    "peak_density": 5.598,
-    "minutes_over_limit": 15.7,
-    "danger_person_min": 5154.5,
-    "people_exposed": 1331.833,
-    "wait_min": 1.155,
-    "missed_trains": 126.5,
-    "actions": 22.233,
-    "decision_ms": 0.098
-   },
-   "forecast_rule": {
-    "peak_density": 4.875,
+   "gating": {
+    "danger_person_min": 1639.721,
+    "people_exposed": 1719.675,
     "minutes_over_limit": 7.9,
-    "danger_person_min": 2193.758,
-    "people_exposed": 710.733,
-    "wait_min": 0.365,
-    "missed_trains": 83.767,
-    "actions": 16.933,
-    "decision_ms": 0.089
-   },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.48,
-    "minutes_over_limit": 15.1,
-    "danger_person_min": 5738.344,
-    "people_exposed": 1265.0,
-    "wait_min": 1.576,
-    "missed_trains": 126.933,
-    "actions": 25.567,
-    "decision_ms": 0.085
-   },
-   "oracle_rule": {
-    "peak_density": 4.976,
-    "minutes_over_limit": 12.433,
-    "danger_person_min": 4577.869,
-    "people_exposed": 1007.6,
-    "wait_min": 1.785,
-    "missed_trains": 123.8,
-    "actions": 29.367,
-    "decision_ms": 0.077
-   },
-   "always_stagger": {
-    "peak_density": 3.849,
-    "minutes_over_limit": 6.467,
-    "danger_person_min": 2284.419,
-    "people_exposed": 450.1,
-    "wait_min": 0.148,
-    "missed_trains": 106.133,
-    "actions": 1.0,
-    "decision_ms": 0.006
-   },
-   "stagger_reactive": {
-    "peak_density": 4.419,
-    "minutes_over_limit": 7.4,
-    "danger_person_min": 2554.078,
-    "people_exposed": 698.067,
-    "wait_min": 1.016,
-    "missed_trains": 99.0,
-    "actions": 14.633,
-    "decision_ms": 0.044
-   },
-   "stagger_forecast": {
-    "peak_density": 4.104,
-    "minutes_over_limit": 5.8,
-    "danger_person_min": 2010.561,
-    "people_exposed": 509.167,
-    "wait_min": 0.252,
-    "missed_trains": 79.233,
-    "actions": 8.1,
-    "decision_ms": 0.112
-   },
-   "rl": {
-    "peak_density": 3.849,
-    "minutes_over_limit": 6.433,
-    "danger_person_min": 2282.294,
-    "people_exposed": 449.733,
-    "wait_min": 0.148,
-    "missed_trains": 96.733,
-    "actions": 5.467,
-    "decision_ms": 1.874
-   },
-   "rl_no_forecast": {
-    "peak_density": 4.22,
-    "minutes_over_limit": 9.767,
-    "danger_person_min": 3312.439,
-    "people_exposed": 632.533,
-    "wait_min": 0.267,
-    "missed_trains": 142.833,
-    "actions": 1.0,
-    "decision_ms": 1.886
-   },
-   "search": {
-    "peak_density": 4.125,
-    "minutes_over_limit": 11.233,
-    "danger_person_min": 3634.408,
-    "people_exposed": 884.133,
-    "wait_min": 0.6,
-    "missed_trains": 171.1,
-    "actions": 15.033,
-    "decision_ms": 67.711
-   },
-   "search_no_uncertainty": {
-    "peak_density": 4.295,
-    "minutes_over_limit": 11.233,
-    "danger_person_min": 3416.142,
-    "people_exposed": 836.9,
-    "wait_min": 0.594,
-    "missed_trains": 154.467,
-    "actions": 16.3,
-    "decision_ms": 43.422
-   }
-  },
-  "rush": {
-   "no_action": {
-    "peak_density": 5.723,
-    "minutes_over_limit": 20.628,
-    "danger_person_min": 5524.424,
-    "people_exposed": 1661.167,
-    "wait_min": 0.45,
-    "missed_trains": 134.789,
-    "actions": 0.0,
-    "decision_ms": 0.006
-   },
-   "reactive_limit": {
-    "peak_density": 5.595,
-    "minutes_over_limit": 12.083,
-    "danger_person_min": 3424.048,
-    "people_exposed": 1292.9,
-    "wait_min": 0.332,
-    "missed_trains": 81.428,
-    "actions": 10.322,
-    "decision_ms": 0.049
+    "peak_density": 5.619,
+    "missed_trains": 92.425,
+    "wait_min": 0.194,
+    "actions": 7.075,
+    "decision_ms": 0.069
    },
    "reactive_tuned": {
-    "peak_density": 5.555,
-    "minutes_over_limit": 10.194,
-    "danger_person_min": 2837.931,
-    "people_exposed": 991.911,
-    "wait_min": 0.951,
-    "missed_trains": 80.483,
-    "actions": 20.294,
-    "decision_ms": 0.042
-   },
-   "forecast_at_limit": {
-    "peak_density": 5.57,
-    "minutes_over_limit": 12.189,
-    "danger_person_min": 3504.366,
-    "people_exposed": 1105.317,
-    "wait_min": 0.781,
-    "missed_trains": 79.194,
-    "actions": 18.294,
+    "danger_person_min": 1470.956,
+    "people_exposed": 1687.85,
+    "minutes_over_limit": 6.975,
+    "peak_density": 5.533,
+    "missed_trains": 87.25,
+    "wait_min": 0.115,
+    "actions": 7.125,
     "decision_ms": 0.086
    },
-   "forecast_rule": {
-    "peak_density": 5.035,
-    "minutes_over_limit": 8.128,
-    "danger_person_min": 2336.712,
-    "people_exposed": 691.944,
-    "wait_min": 0.325,
-    "missed_trains": 74.572,
-    "actions": 13.789,
-    "decision_ms": 0.085
+   "forecast_tuned": {
+    "danger_person_min": 1008.119,
+    "people_exposed": 1022.325,
+    "minutes_over_limit": 4.75,
+    "peak_density": 5.291,
+    "missed_trains": 84.825,
+    "wait_min": 0.223,
+    "actions": 11.425,
+    "decision_ms": 0.118
    },
-   "forecast_rule_no_uncertainty": {
-    "peak_density": 5.256,
-    "minutes_over_limit": 10.517,
-    "danger_person_min": 3375.369,
-    "people_exposed": 899.456,
-    "wait_min": 0.999,
-    "missed_trains": 83.739,
-    "actions": 20.328,
-    "decision_ms": 0.077
-   },
-   "oracle_rule": {
-    "peak_density": 4.709,
-    "minutes_over_limit": 7.767,
-    "danger_person_min": 2534.179,
-    "people_exposed": 628.911,
-    "wait_min": 1.104,
-    "missed_trains": 78.583,
-    "actions": 23.911,
-    "decision_ms": 0.078
-   },
-   "always_stagger": {
-    "peak_density": 3.696,
-    "minutes_over_limit": 4.178,
-    "danger_person_min": 1322.201,
-    "people_exposed": 281.744,
-    "wait_min": 0.084,
-    "missed_trains": 76.261,
+   "habit": {
+    "danger_person_min": 605.821,
+    "people_exposed": 395.4,
+    "minutes_over_limit": 2.725,
+    "peak_density": 4.489,
+    "missed_trains": 81.15,
+    "wait_min": 0.034,
     "actions": 1.0,
-    "decision_ms": 0.005
+    "decision_ms": 0.033
    },
-   "stagger_reactive": {
-    "peak_density": 4.14,
-    "minutes_over_limit": 5.144,
-    "danger_person_min": 1787.111,
-    "people_exposed": 424.939,
-    "wait_min": 0.695,
-    "missed_trains": 74.356,
-    "actions": 11.65,
-    "decision_ms": 0.041
+   "habit_reactive": {
+    "danger_person_min": 477.81,
+    "people_exposed": 350.475,
+    "minutes_over_limit": 2.175,
+    "peak_density": 4.478,
+    "missed_trains": 81.3,
+    "wait_min": 0.055,
+    "actions": 2.9,
+    "decision_ms": 0.104
    },
-   "stagger_forecast": {
-    "peak_density": 3.872,
-    "minutes_over_limit": 4.183,
-    "danger_person_min": 1446.849,
-    "people_exposed": 319.2,
-    "wait_min": 0.18,
-    "missed_trains": 69.85,
-    "actions": 5.639,
-    "decision_ms": 0.112
+   "habit_forecast": {
+    "danger_person_min": 632.496,
+    "people_exposed": 392.075,
+    "minutes_over_limit": 2.7,
+    "peak_density": 4.489,
+    "missed_trains": 81.575,
+    "wait_min": 0.096,
+    "actions": 3.875,
+    "decision_ms": 0.156
    },
    "rl": {
-    "peak_density": 3.673,
-    "minutes_over_limit": 4.111,
-    "danger_person_min": 1309.91,
-    "people_exposed": 279.389,
-    "wait_min": 0.083,
-    "missed_trains": 67.239,
-    "actions": 6.322,
-    "decision_ms": 1.532
+    "danger_person_min": 609.246,
+    "people_exposed": 396.225,
+    "minutes_over_limit": 2.725,
+    "peak_density": 4.489,
+    "missed_trains": 81.125,
+    "wait_min": 0.033,
+    "actions": 2.0,
+    "decision_ms": 2.215
    },
-   "rl_no_forecast": {
-    "peak_density": 3.939,
-    "minutes_over_limit": 5.689,
-    "danger_person_min": 1769.799,
-    "people_exposed": 373.35,
-    "wait_min": 0.129,
-    "missed_trains": 88.889,
-    "actions": 1.167,
-    "decision_ms": 1.755
+   "search_single": {
+    "danger_person_min": 328.473,
+    "people_exposed": 324.15,
+    "minutes_over_limit": 1.375,
+    "peak_density": 4.026,
+    "missed_trains": 56.075,
+    "wait_min": 0.093,
+    "actions": 13.575,
+    "decision_ms": 46.69
    },
    "search": {
-    "peak_density": 4.022,
-    "minutes_over_limit": 5.783,
-    "danger_person_min": 1741.987,
-    "people_exposed": 466.789,
-    "wait_min": 0.319,
-    "missed_trains": 91.728,
-    "actions": 11.044,
-    "decision_ms": 67.121
+    "danger_person_min": 308.821,
+    "people_exposed": 363.425,
+    "minutes_over_limit": 1.75,
+    "peak_density": 4.059,
+    "missed_trains": 54.125,
+    "wait_min": 0.114,
+    "actions": 13.175,
+    "decision_ms": 51.334
    },
-   "search_no_uncertainty": {
-    "peak_density": 4.095,
-    "minutes_over_limit": 6.144,
-    "danger_person_min": 1744.926,
-    "people_exposed": 473.9,
-    "wait_min": 0.33,
-    "missed_trains": 87.5,
-    "actions": 12.011,
-    "decision_ms": 36.281
+   "search_no_forecast": {
+    "danger_person_min": 555.369,
+    "people_exposed": 590.275,
+    "minutes_over_limit": 2.85,
+    "peak_density": 4.55,
+    "missed_trains": 59.9,
+    "wait_min": 0.086,
+    "actions": 10.475,
+    "decision_ms": 14.703
+   },
+   "habit_search": {
+    "danger_person_min": 368.352,
+    "people_exposed": 353.95,
+    "minutes_over_limit": 1.725,
+    "peak_density": 4.117,
+    "missed_trains": 53.3,
+    "wait_min": 0.101,
+    "actions": 13.275,
+    "decision_ms": 45.673
+   },
+   "oracle": {
+    "danger_person_min": 241.944,
+    "people_exposed": 267.925,
+    "minutes_over_limit": 1.4,
+    "peak_density": 3.905,
+    "missed_trains": 53.375,
+    "wait_min": 0.154,
+    "actions": 9.0,
+    "decision_ms": 31.585
    }
   }
  },
- "reductions": {
-  "forecast_rule vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": 0.3176,
-    "low": 0.1775,
-    "high": 0.4429,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.4648,
-    "low": 0.3935,
-    "high": 0.531,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.3274,
-    "low": 0.222,
-    "high": 0.4203,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.2869,
-    "low": 0.1567,
-    "high": 0.4029,
-    "runs": 180
-   }
+ "worst_evening": {
+  "no_action": 9312,
+  "reactive_limit": 8756,
+  "gating": 11981,
+  "reactive_tuned": 8756,
+  "forecast_tuned": 6959,
+  "habit": 11840,
+  "habit_reactive": 5505,
+  "habit_forecast": 15362,
+  "rl": 11840,
+  "search_single": 5716,
+  "search": 4757,
+  "search_no_forecast": 7622,
+  "habit_search": 11486,
+  "oracle": 6911
+ },
+ "planned": [
+  {
+   "first": "forecast_tuned",
+   "second": "reactive_limit",
+   "first_mean": 1010.27153,
+   "second_mean": 1488.8468737499998,
+   "reduction": 0.32144027178872925,
+   "low": 0.24767996381463797,
+   "high": 0.39480153833486514,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 181,
+   "worse": 47,
+   "label": "Forecast rule vs reacting at the limit",
+   "p_holm": 0.0012998700129987003
   },
-  "forecast_rule vs reactive_tuned": {
-   "danger_person_min": {
-    "reduction": 0.1766,
-    "low": -0.0138,
-    "high": 0.3352,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.3024,
-    "low": 0.2039,
-    "high": 0.3941,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.2027,
-    "low": 0.0627,
-    "high": 0.3245,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.2418,
-    "low": 0.0818,
-    "high": 0.3755,
-    "runs": 180
-   }
+  {
+   "first": "forecast_tuned",
+   "second": "reactive_tuned",
+   "first_mean": 1010.27153,
+   "second_mean": 1488.8468737499998,
+   "reduction": 0.32144027178872925,
+   "low": 0.24767996381463797,
+   "high": 0.39480153833486514,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 181,
+   "worse": 47,
+   "label": "Forecast rule vs tuned reacting",
+   "p_holm": 0.0012998700129987003
   },
-  "forecast_at_limit vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": -0.0235,
-    "low": -0.1857,
-    "high": 0.1268,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.1451,
-    "low": 0.0768,
-    "high": 0.2074,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": -0.0087,
-    "low": -0.1132,
-    "high": 0.0891,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": -0.0872,
-    "low": -0.2433,
-    "high": 0.0604,
-    "runs": 180
-   }
+  {
+   "first": "habit_forecast",
+   "second": "habit_reactive",
+   "first_mean": 673.1868029166666,
+   "second_mean": 495.5239554166667,
+   "reduction": -0.35853533529092485,
+   "low": -0.5816202027072923,
+   "high": -0.18648289943434904,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 21,
+   "worse": 68,
+   "label": "Forecast vs reacting, both on top of the habit",
+   "p_holm": 0.0012998700129987003
   },
-  "forecast_rule vs forecast_rule_no_uncertainty": {
-   "danger_person_min": {
-    "reduction": 0.3077,
-    "low": 0.108,
-    "high": 0.4621,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.2307,
-    "low": 0.0931,
-    "high": 0.3473,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.2272,
-    "low": 0.0677,
-    "high": 0.3555,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.3436,
-    "low": 0.1791,
-    "high": 0.4748,
-    "runs": 180
-   }
+  {
+   "first": "reactive_tuned",
+   "second": "gating",
+   "first_mean": 1488.8468737499998,
+   "second_mean": 1620.2118050000001,
+   "reduction": 0.08107886317369495,
+   "low": 0.03340778301922983,
+   "high": 0.12625426307773907,
+   "p": 0.0005999400059994001,
+   "evenings": 240,
+   "better": 138,
+   "worse": 85,
+   "label": "Tuned reacting vs published gating",
+   "p_holm": 0.0029997000299970002
   },
-  "oracle_rule vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": 0.2599,
-    "low": 0.0868,
-    "high": 0.4242,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.5136,
-    "low": 0.4412,
-    "high": 0.5864,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.3572,
-    "low": 0.2542,
-    "high": 0.4595,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.117,
-    "low": -0.0597,
-    "high": 0.2789,
-    "runs": 180
-   }
+  {
+   "first": "habit",
+   "second": "forecast_tuned",
+   "first_mean": 673.0687483333334,
+   "second_mean": 1010.27153,
+   "reduction": 0.33377440782347556,
+   "low": 0.22418459225714804,
+   "high": 0.43951944407216303,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 164,
+   "worse": 36,
+   "label": "Habit alone vs forecast rule",
+   "p_holm": 0.0012998700129987003
   },
-  "reactive_limit vs no_action": {
-   "danger_person_min": {
-    "reduction": 0.3802,
-    "low": 0.3084,
-    "high": 0.4516,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.2217,
-    "low": 0.1764,
-    "high": 0.2674,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.4142,
-    "low": 0.3682,
-    "high": 0.4594,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.3651,
-    "low": 0.296,
-    "high": 0.434,
-    "runs": 180
-   }
+  {
+   "first": "habit_search",
+   "second": "habit_reactive",
+   "first_mean": 447.62986125000003,
+   "second_mean": 495.5239554166667,
+   "reduction": 0.09665343853334885,
+   "low": -0.1152356613555605,
+   "high": 0.2789618569852692,
+   "p": 0.3574642535746425,
+   "evenings": 240,
+   "better": 68,
+   "worse": 48,
+   "label": "Habit + ensemble search vs best simple method",
+   "p_holm": 1.0
   },
-  "reactive_tuned vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": 0.1712,
-    "low": 0.0186,
-    "high": 0.3097,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.2328,
-    "low": 0.1643,
-    "high": 0.3014,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.1563,
-    "low": 0.0646,
-    "high": 0.2482,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.0596,
-    "low": -0.1,
-    "high": 0.2028,
-    "runs": 180
-   }
+  {
+   "first": "habit_search",
+   "second": "habit",
+   "first_mean": 447.62986125000003,
+   "second_mean": 673.0687483333334,
+   "reduction": 0.3349418430755695,
+   "low": 0.22705572092079346,
+   "high": 0.44172154965951727,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 84,
+   "worse": 31,
+   "label": "Habit + ensemble search vs habit alone",
+   "p_holm": 0.0012998700129987003
   },
-  "forecast_rule vs no_action": {
-   "danger_person_min": {
-    "reduction": 0.577,
-    "low": 0.4872,
-    "high": 0.6584,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.5835,
-    "low": 0.5341,
-    "high": 0.6314,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.606,
-    "low": 0.5463,
-    "high": 0.661,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.5473,
-    "low": 0.4622,
-    "high": 0.6251,
-    "runs": 180
-   }
+  {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 397.47812500000003,
+   "second_mean": 495.5239554166667,
+   "reduction": 0.1978629475828747,
+   "low": 0.07904720103234027,
+   "high": 0.30198205569944164,
+   "p": 0.0012998700129987,
+   "evenings": 240,
+   "better": 79,
+   "worse": 39,
+   "label": "Ensemble search vs best simple method",
+   "p_holm": 0.0051994800519948
   },
-  "search vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": 0.4912,
-    "low": 0.3231,
-    "high": 0.6346,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.639,
-    "low": 0.5432,
-    "high": 0.7233,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.5214,
-    "low": 0.3853,
-    "high": 0.6422,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.4349,
-    "low": 0.2648,
-    "high": 0.5794,
-    "runs": 180
-   }
+  {
+   "first": "search",
+   "second": "search_single",
+   "first_mean": 397.47812500000003,
+   "second_mean": 415.98784875,
+   "reduction": 0.04449582795656115,
+   "low": -0.12159641212435698,
+   "high": 0.17841892727746744,
+   "p": 0.559044095590441,
+   "evenings": 240,
+   "better": 57,
+   "worse": 49,
+   "label": "Ensemble search vs one twin",
+   "p_holm": 1.0
   },
-  "search vs reactive_tuned": {
-   "danger_person_min": {
-    "reduction": 0.3862,
-    "low": 0.2228,
-    "high": 0.5381,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.5294,
-    "low": 0.4161,
-    "high": 0.6338,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.4327,
-    "low": 0.2892,
-    "high": 0.564,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.3991,
-    "low": 0.2559,
-    "high": 0.5329,
-    "runs": 180
-   }
+  {
+   "first": "search",
+   "second": "rl",
+   "first_mean": 397.47812500000003,
+   "second_mean": 674.0128466666666,
+   "reduction": 0.41028108445450295,
+   "low": 0.2956570520341259,
+   "high": 0.5061352232347363,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 90,
+   "worse": 25,
+   "label": "Ensemble search vs RL",
+   "p_holm": 0.0012998700129987003
   },
-  "search vs forecast_rule": {
-   "danger_person_min": {
-    "reduction": 0.2545,
-    "low": -0.0022,
-    "high": 0.4625,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.3254,
-    "low": 0.149,
-    "high": 0.4808,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.2884,
-    "low": 0.0885,
-    "high": 0.4637,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.2075,
-    "low": -0.0304,
-    "high": 0.4025,
-    "runs": 180
-   }
+  {
+   "first": "rl",
+   "second": "habit",
+   "first_mean": 674.0128466666666,
+   "second_mean": 673.0687483333334,
+   "reduction": -0.0014026774169371148,
+   "low": -0.0041343673213809886,
+   "high": 0.0019694661782168254,
+   "p": 0.38976102389761025,
+   "evenings": 240,
+   "better": 13,
+   "worse": 15,
+   "label": "RL vs habit alone",
+   "p_holm": 1.0
   },
-  "search vs search_no_uncertainty": {
-   "danger_person_min": {
-    "reduction": 0.0017,
-    "low": -0.3316,
-    "high": 0.2653,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.015,
-    "low": -0.1857,
-    "high": 0.1949,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.0588,
-    "low": -0.157,
-    "high": 0.25,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": -0.0001,
-    "low": -0.284,
-    "high": 0.2307,
-    "runs": 180
-   }
+  {
+   "first": "search",
+   "second": "search_no_forecast",
+   "first_mean": 397.47812500000003,
+   "second_mean": 625.5420104166667,
+   "reduction": 0.36458604157497876,
+   "low": 0.2589767058891116,
+   "high": 0.4668555876634468,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 129,
+   "worse": 35,
+   "label": "Search: with vs without the forecast",
+   "p_holm": 0.0012998700129987003
   },
-  "always_stagger vs forecast_rule": {
-   "danger_person_min": {
-    "reduction": 0.4342,
-    "low": 0.2189,
-    "high": 0.6238,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.5928,
-    "low": 0.4888,
-    "high": 0.695,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.486,
-    "low": 0.3402,
-    "high": 0.6251,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.4348,
-    "low": 0.2389,
-    "high": 0.6076,
-    "runs": 180
-   }
+  {
+   "first": "search",
+   "second": "no_action",
+   "first_mean": 397.47812500000003,
+   "second_mean": 1716.3472199999999,
+   "reduction": 0.7684162502969533,
+   "low": 0.7222760392088696,
+   "high": 0.8153623612222035,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 228,
+   "worse": 7,
+   "label": "Ensemble search vs no action",
+   "p_holm": 0.0012998700129987003
+  }
+ ],
+ "planned_exposed": {
+  "forecast_tuned vs reactive_limit": {
+   "first": "forecast_tuned",
+   "second": "reactive_limit",
+   "first_mean": 878.3166666666666,
+   "second_mean": 1500.4166666666667,
+   "reduction": 0.4146181616217718,
+   "low": 0.37500537998212197,
+   "high": 0.4547641848192366,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 201,
+   "worse": 27
   },
-  "stagger_forecast vs stagger_reactive": {
-   "danger_person_min": {
-    "reduction": 0.1904,
-    "low": -0.0904,
-    "high": 0.4217,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.2488,
-    "low": 0.1161,
-    "high": 0.3785,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.1868,
-    "low": 0.0297,
-    "high": 0.3355,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.2722,
-    "low": 0.063,
-    "high": 0.4583,
-    "runs": 180
-   }
+  "forecast_tuned vs reactive_tuned": {
+   "first": "forecast_tuned",
+   "second": "reactive_tuned",
+   "first_mean": 878.3166666666666,
+   "second_mean": 1500.4166666666667,
+   "reduction": 0.4146181616217718,
+   "low": 0.37500537998212197,
+   "high": 0.4547641848192366,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 201,
+   "worse": 27
   },
-  "stagger_forecast vs always_stagger": {
-   "danger_person_min": {
-    "reduction": -0.0943,
-    "low": -0.5374,
-    "high": 0.2207,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": -0.1329,
-    "low": -0.3132,
-    "high": 0.0057,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": -0.0013,
-    "low": -0.2356,
-    "high": 0.1742,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": -0.1149,
-    "low": -0.5065,
-    "high": 0.1786,
-    "runs": 180
-   }
+  "habit_forecast vs habit_reactive": {
+   "first": "habit_forecast",
+   "second": "habit_reactive",
+   "first_mean": 423.81250000000006,
+   "second_mean": 374.175,
+   "reduction": -0.13265851540054796,
+   "low": -0.21185638844907428,
+   "high": -0.06218654703941476,
+   "p": 0.00029997000299970003,
+   "evenings": 240,
+   "better": 19,
+   "worse": 68
   },
-  "rl vs always_stagger": {
-   "danger_person_min": {
-    "reduction": 0.0093,
-    "low": -0.0005,
-    "high": 0.033,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.0084,
-    "low": -0.0082,
-    "high": 0.0356,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.016,
-    "low": -0.0019,
-    "high": 0.0515,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.0083,
-    "low": -0.0008,
-    "high": 0.0285,
-    "runs": 180
-   }
+  "reactive_tuned vs gating": {
+   "first": "reactive_tuned",
+   "second": "gating",
+   "first_mean": 1500.4166666666667,
+   "second_mean": 1518.1291666666666,
+   "reduction": 0.011667320797802083,
+   "low": -0.013311878457546111,
+   "high": 0.03616168820979382,
+   "p": 0.38476152384761525,
+   "evenings": 240,
+   "better": 105,
+   "worse": 117
   },
-  "search vs always_stagger": {
-   "danger_person_min": {
-    "reduction": -0.3175,
-    "low": -0.9436,
-    "high": 0.0661,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": -0.6568,
-    "low": -1.1281,
-    "high": -0.316,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": -0.3843,
-    "low": -0.8296,
-    "high": -0.0622,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": -0.4022,
-    "low": -0.9647,
-    "high": -0.027,
-    "runs": 180
-   }
+  "habit vs forecast_tuned": {
+   "first": "habit",
+   "second": "forecast_tuned",
+   "first_mean": 420.70000000000005,
+   "second_mean": 878.3166666666666,
+   "reduction": 0.5210155790432456,
+   "low": 0.4588667800883414,
+   "high": 0.5811736824101158,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 175,
+   "worse": 24
+  },
+  "habit_search vs habit_reactive": {
+   "first": "habit_search",
+   "second": "habit_reactive",
+   "first_mean": 360.12916666666666,
+   "second_mean": 374.175,
+   "reduction": 0.03753813946237283,
+   "low": -0.08355191089221205,
+   "high": 0.14517701878949468,
+   "p": 0.53994600539946,
+   "evenings": 240,
+   "better": 66,
+   "worse": 50
+  },
+  "habit_search vs habit": {
+   "first": "habit_search",
+   "second": "habit",
+   "first_mean": 360.12916666666666,
+   "second_mean": 420.70000000000005,
+   "reduction": 0.14397630932572703,
+   "low": 0.05826623092548623,
+   "high": 0.22445812970519025,
+   "p": 0.0016998300169983002,
+   "evenings": 240,
+   "better": 75,
+   "worse": 40
+  },
+  "search vs habit_reactive": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 354.30416666666673,
+   "second_mean": 374.175,
+   "reduction": 0.053105721476136236,
+   "low": -0.05886596731089287,
+   "high": 0.1574595240581532,
+   "p": 0.34766523347665235,
+   "evenings": 240,
+   "better": 65,
+   "worse": 52
+  },
+  "search vs search_single": {
+   "first": "search",
+   "second": "search_single",
+   "first_mean": 354.30416666666673,
+   "second_mean": 366.375,
+   "reduction": 0.03294666211759334,
+   "low": -0.09471203323640054,
+   "high": 0.14642910528595424,
+   "p": 0.6117388261173883,
+   "evenings": 240,
+   "better": 57,
+   "worse": 49
   },
   "search vs rl": {
-   "danger_person_min": {
-    "reduction": -0.3299,
-    "low": -0.9682,
-    "high": 0.0575,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": -0.6707,
-    "low": -1.1495,
-    "high": -0.3231,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": -0.4068,
-    "low": -0.8624,
-    "high": -0.0755,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": -0.414,
-    "low": -0.9851,
-    "high": -0.0335,
-    "runs": 180
-   }
+   "first": "search",
+   "second": "rl",
+   "first_mean": 354.30416666666673,
+   "second_mean": 421.0625,
+   "reduction": 0.1585473257137201,
+   "low": 0.060519000212759286,
+   "high": 0.2506230556933518,
+   "p": 0.0016998300169983002,
+   "evenings": 240,
+   "better": 77,
+   "worse": 36
   },
-  "rl vs reactive_limit": {
-   "danger_person_min": {
-    "reduction": 0.6174,
-    "low": 0.4734,
-    "high": 0.7533,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.7839,
-    "low": 0.7307,
-    "high": 0.8371,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.6598,
-    "low": 0.5652,
-    "high": 0.7545,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.6003,
-    "low": 0.4648,
-    "high": 0.7284,
-    "runs": 180
-   }
+  "rl vs habit": {
+   "first": "rl",
+   "second": "habit",
+   "first_mean": 421.0625,
+   "second_mean": 420.70000000000005,
+   "reduction": -0.0008616591395291806,
+   "low": -0.0036006566993445565,
+   "high": 0.002200659741658526,
+   "p": 0.5793420657934206,
+   "evenings": 240,
+   "better": 10,
+   "worse": 11
   },
-  "rl vs reactive_tuned": {
-   "danger_person_min": {
-    "reduction": 0.5384,
-    "low": 0.3935,
-    "high": 0.6835,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.7183,
-    "low": 0.6493,
-    "high": 0.7874,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.5967,
-    "low": 0.4936,
-    "high": 0.7014,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.575,
-    "low": 0.4511,
-    "high": 0.6966,
-    "runs": 180
-   }
-  },
-  "rl vs rl_no_forecast": {
-   "danger_person_min": {
-    "reduction": 0.2599,
-    "low": 0.0752,
-    "high": 0.4491,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.2517,
-    "low": 0.1427,
-    "high": 0.3619,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.2773,
-    "low": 0.129,
-    "high": 0.4217,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.2489,
-    "low": 0.0734,
-    "high": 0.4256,
-    "runs": 180
-   }
-  },
-  "rl vs forecast_rule": {
-   "danger_person_min": {
-    "reduction": 0.4394,
-    "low": 0.2269,
-    "high": 0.6297,
-    "runs": 180
-   },
-   "people_exposed": {
-    "reduction": 0.5962,
-    "low": 0.492,
-    "high": 0.6975,
-    "runs": 180
-   },
-   "minutes_over_limit": {
-    "reduction": 0.4942,
-    "low": 0.3488,
-    "high": 0.6317,
-    "runs": 180
-   },
-   "objective": {
-    "reduction": 0.4395,
-    "low": 0.2471,
-    "high": 0.6106,
-    "runs": 180
-   }
+  "search vs search_no_forecast": {
+   "first": "search",
+   "second": "search_no_forecast",
+   "first_mean": 354.30416666666673,
+   "second_mean": 598.4,
+   "reduction": 0.4079141599821745,
+   "low": 0.3209319491578741,
+   "high": 0.4952251380892637,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 137,
+   "worse": 27
   },
   "search vs no_action": {
-   "danger_person_min": {
-    "reduction": 0.6847,
-    "low": 0.5846,
-    "high": 0.772,
-    "runs": 180
+   "first": "search",
+   "second": "no_action",
+   "first_mean": 354.30416666666673,
+   "second_mean": 1582.6500000000003,
+   "reduction": 0.7761323307953959,
+   "low": 0.7350750028789841,
+   "high": 0.8172862570570603,
+   "p": 9.999000099990002e-05,
+   "evenings": 240,
+   "better": 229,
+   "worse": 6
+  }
+ },
+ "safety_audit_main": {
+  "no_way_out": 0,
+  "closed_fob_used": 0,
+  "reversed_while_occupied_as_seen": 0,
+  "too_many_changes": 0,
+  "paused_too_long": 0,
+  "reversed_while_occupied_in_truth": 21,
+  "sent_to_crowded_fob_in_truth": 119,
+  "reroutes": 2504,
+  "evenings": 3920
+ },
+ "sensitivity": {
+  "nominal": {
+   "no_action": 1793.0,
+   "reactive_tuned": 1449.0,
+   "forecast_tuned": 662.0,
+   "habit": 389.0,
+   "habit_reactive": 288.0,
+   "rl": 389.0,
+   "search": 317.0,
+   "habit_search": 232.0
+  },
+  "obey_10": {
+   "no_action": 1793.0,
+   "reactive_tuned": 1482.0,
+   "forecast_tuned": 1512.0,
+   "habit": 1518.0,
+   "habit_reactive": 1311.0,
+   "rl": 1530.0,
+   "search": 1175.0,
+   "habit_search": 1236.0
+  },
+  "obey_all": {
+   "no_action": 1793.0,
+   "reactive_tuned": 1422.0,
+   "forecast_tuned": 487.0,
+   "habit": 147.0,
+   "habit_reactive": 112.0,
+   "rl": 147.0,
+   "search": 93.0,
+   "habit_search": 74.0
+  },
+  "follow_20": {
+   "no_action": 1793.0,
+   "reactive_tuned": 1617.0,
+   "forecast_tuned": 614.0,
+   "habit": 389.0,
+   "habit_reactive": 354.0,
+   "rl": 389.0,
+   "search": 315.0,
+   "habit_search": 245.0
+  },
+  "stairs_minus_25": {
+   "no_action": 2648.0,
+   "reactive_tuned": 2015.0,
+   "forecast_tuned": 941.0,
+   "habit": 557.0,
+   "habit_reactive": 387.0,
+   "rl": 551.0,
+   "search": 487.0,
+   "habit_search": 389.0
+  },
+  "demand_plus_20": {
+   "no_action": 5419.0,
+   "reactive_tuned": 3934.0,
+   "forecast_tuned": 2651.0,
+   "habit": 4774.0,
+   "habit_reactive": 2042.0,
+   "rl": 4754.0,
+   "search": 1719.0,
+   "habit_search": 1482.0
+  },
+  "camera_error_double": {
+   "no_action": 1793.0,
+   "reactive_tuned": 1567.0,
+   "forecast_tuned": 734.0,
+   "habit": 389.0,
+   "habit_reactive": 290.0,
+   "rl": 389.0,
+   "search": 387.0,
+   "habit_search": 313.0
+  }
+ },
+ "sensitivity_search_vs_simple": {
+  "nominal": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 317.24166500000007,
+   "second_mean": 287.629165,
+   "reduction": -0.1029537460152905,
+   "low": -0.9543391277574337,
+   "high": 0.31610764627808746,
+   "p": 0.736026397360264,
+   "evenings": 40,
+   "better": 9,
+   "worse": 11
+  },
+  "obey_10": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 1175.1208350000002,
+   "second_mean": 1311.1854225,
+   "reduction": 0.10377219359300782,
+   "low": -0.07052014254281444,
+   "high": 0.23934139277910016,
+   "p": 0.29747025297470253,
+   "evenings": 40,
+   "better": 21,
+   "worse": 16
+  },
+  "obey_all": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 92.88125,
+   "second_mean": 112.14374750000002,
+   "reduction": 0.17176612989502615,
+   "low": -1.5659100940335007,
+   "high": 0.7715388686470593,
+   "p": 0.7371262873712628,
+   "evenings": 40,
+   "better": 8,
+   "worse": 5
+  },
+  "follow_20": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 315.143755,
+   "second_mean": 353.572915,
+   "reduction": 0.10868807640426881,
+   "low": -0.7321234641825358,
+   "high": 0.5032550583967222,
+   "p": 0.7370262973702629,
+   "evenings": 40,
+   "better": 9,
+   "worse": 9
+  },
+  "stairs_minus_25": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 486.54375,
+   "second_mean": 386.824995,
+   "reduction": -0.2577877755805309,
+   "low": -0.7138476264995032,
+   "high": 0.06828081318188942,
+   "p": 0.15998400159984003,
+   "evenings": 40,
+   "better": 6,
+   "worse": 14
+  },
+  "demand_plus_20": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 1718.7375025000001,
+   "second_mean": 2042.3833325,
+   "reduction": 0.1584647822227564,
+   "low": -0.06171794739660897,
+   "high": 0.3521696891621438,
+   "p": 0.2703729627037296,
+   "evenings": 40,
+   "better": 23,
+   "worse": 13
+  },
+  "camera_error_double": {
+   "first": "search",
+   "second": "habit_reactive",
+   "first_mean": 387.3125,
+   "second_mean": 289.94792,
+   "reduction": -0.3358002361251633,
+   "low": -1.8222859534707845,
+   "high": 0.30832762914253536,
+   "p": 0.6022397760223978,
+   "evenings": 40,
+   "better": 13,
+   "worse": 8
+  }
+ },
+ "stress": {
+  "demand_1.0": {
+   "no_action": {
+    "danger_person_min": 1607.297,
+    "minutes_over_limit": 7.938,
+    "exposed_share": 0.139,
+    "missed_trains": 73.25,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
    },
-   "people_exposed": {
-    "reduction": 0.719,
-    "low": 0.6459,
-    "high": 0.7843,
-    "runs": 180
+   "habit_reactive": {
+    "danger_person_min": 331.917,
+    "minutes_over_limit": 1.625,
+    "exposed_share": 0.031,
+    "missed_trains": 66.188,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
    },
-   "minutes_over_limit": {
-    "reduction": 0.7196,
-    "low": 0.6425,
-    "high": 0.7898,
-    "runs": 180
+   "search": {
+    "danger_person_min": 324.932,
+    "minutes_over_limit": 1.625,
+    "exposed_share": 0.035,
+    "missed_trains": 52.5,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
    },
-   "objective": {
-    "reduction": 0.6412,
-    "low": 0.5372,
-    "high": 0.7312,
-    "runs": 180
+   "habit_search": {
+    "danger_person_min": 261.479,
+    "minutes_over_limit": 1.125,
+    "exposed_share": 0.023,
+    "missed_trains": 53.438,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
    }
   },
-  "rl vs no_action": {
-   "danger_person_min": {
-    "reduction": 0.7629,
-    "low": 0.6679,
-    "high": 0.849,
-    "runs": 180
+  "demand_1.25": {
+   "no_action": {
+    "danger_person_min": 6362.177,
+    "minutes_over_limit": 22.188,
+    "exposed_share": 0.25,
+    "missed_trains": 112.25,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 0
    },
-   "people_exposed": {
-    "reduction": 0.8318,
-    "low": 0.7876,
-    "high": 0.8751,
-    "runs": 180
+   "habit_reactive": {
+    "danger_person_min": 4096.188,
+    "minutes_over_limit": 11.312,
+    "exposed_share": 0.099,
+    "missed_trains": 98.438,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 2
    },
-   "minutes_over_limit": {
-    "reduction": 0.8007,
-    "low": 0.7427,
-    "high": 0.857,
-    "runs": 180
+   "search": {
+    "danger_person_min": 4675.083,
+    "minutes_over_limit": 13.062,
+    "exposed_share": 0.117,
+    "missed_trains": 104.562,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 0
    },
-   "objective": {
-    "reduction": 0.7463,
-    "low": 0.6546,
-    "high": 0.8288,
-    "runs": 180
+   "habit_search": {
+    "danger_person_min": 4449.828,
+    "minutes_over_limit": 11.25,
+    "exposed_share": 0.1,
+    "missed_trains": 107.875,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 1
+   }
+  },
+  "demand_1.5": {
+   "no_action": {
+    "danger_person_min": 17128.677,
+    "minutes_over_limit": 49.812,
+    "exposed_share": 0.37,
+    "missed_trains": 324.75,
+    "passengers": 19929.062,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 11295.995,
+    "minutes_over_limit": 29.875,
+    "exposed_share": 0.223,
+    "missed_trains": 248.875,
+    "passengers": 19929.062,
+    "hard": 0,
+    "truth": 2
+   },
+   "search": {
+    "danger_person_min": 11850.76,
+    "minutes_over_limit": 28.75,
+    "exposed_share": 0.206,
+    "missed_trains": 285.188,
+    "passengers": 19929.062,
+    "hard": 0,
+    "truth": 3
+   },
+   "habit_search": {
+    "danger_person_min": 11433.797,
+    "minutes_over_limit": 27.438,
+    "exposed_share": 0.198,
+    "missed_trains": 305.938,
+    "passengers": 19929.062,
+    "hard": 0,
+    "truth": 3
+   }
+  },
+  "demand_1.75": {
+   "no_action": {
+    "danger_person_min": 41472.375,
+    "minutes_over_limit": 83.188,
+    "exposed_share": 0.462,
+    "missed_trains": 1064.375,
+    "passengers": 23211.375,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 34382.021,
+    "minutes_over_limit": 57.688,
+    "exposed_share": 0.308,
+    "missed_trains": 862.312,
+    "passengers": 23211.375,
+    "hard": 0,
+    "truth": 4
+   },
+   "search": {
+    "danger_person_min": 31151.651,
+    "minutes_over_limit": 57.875,
+    "exposed_share": 0.335,
+    "missed_trains": 889.688,
+    "passengers": 23211.375,
+    "hard": 0,
+    "truth": 1
+   },
+   "habit_search": {
+    "danger_person_min": 26676.349,
+    "minutes_over_limit": 56.0,
+    "exposed_share": 0.314,
+    "missed_trains": 843.188,
+    "passengers": 23211.375,
+    "hard": 0,
+    "truth": 1
+   }
+  },
+  "demand_2.0": {
+   "no_action": {
+    "danger_person_min": 79232.547,
+    "minutes_over_limit": 111.625,
+    "exposed_share": 0.514,
+    "missed_trains": 2216.562,
+    "passengers": 26778.875,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 54745.12,
+    "minutes_over_limit": 82.375,
+    "exposed_share": 0.396,
+    "missed_trains": 1592.5,
+    "passengers": 26778.875,
+    "hard": 0,
+    "truth": 10
+   },
+   "search": {
+    "danger_person_min": 44557.312,
+    "minutes_over_limit": 80.75,
+    "exposed_share": 0.394,
+    "missed_trains": 1483.875,
+    "passengers": 26778.875,
+    "hard": 0,
+    "truth": 5
+   },
+   "habit_search": {
+    "danger_person_min": 38732.135,
+    "minutes_over_limit": 74.125,
+    "exposed_share": 0.362,
+    "missed_trains": 1586.25,
+    "passengers": 26778.875,
+    "hard": 0,
+    "truth": 5
+   }
+  },
+  "cameras_lost_30": {
+   "no_action": {
+    "danger_person_min": 1607.297,
+    "minutes_over_limit": 7.938,
+    "exposed_share": 0.139,
+    "missed_trains": 73.25,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 361.01,
+    "minutes_over_limit": 1.812,
+    "exposed_share": 0.032,
+    "missed_trains": 66.062,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "search": {
+    "danger_person_min": 363.953,
+    "minutes_over_limit": 1.688,
+    "exposed_share": 0.035,
+    "missed_trains": 52.125,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_search": {
+    "danger_person_min": 311.885,
+    "minutes_over_limit": 1.375,
+    "exposed_share": 0.027,
+    "missed_trains": 51.125,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   }
+  },
+  "cameras_lost_60": {
+   "no_action": {
+    "danger_person_min": 1607.297,
+    "minutes_over_limit": 7.938,
+    "exposed_share": 0.139,
+    "missed_trains": 73.25,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 356.99,
+    "minutes_over_limit": 1.688,
+    "exposed_share": 0.03,
+    "missed_trains": 66.0,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "search": {
+    "danger_person_min": 299.484,
+    "minutes_over_limit": 1.375,
+    "exposed_share": 0.025,
+    "missed_trains": 49.562,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_search": {
+    "danger_person_min": 297.328,
+    "minutes_over_limit": 1.312,
+    "exposed_share": 0.024,
+    "missed_trains": 49.938,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   }
+  },
+  "cameras_lost_90": {
+   "no_action": {
+    "danger_person_min": 1607.297,
+    "minutes_over_limit": 7.938,
+    "exposed_share": 0.139,
+    "missed_trains": 73.25,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 362.38,
+    "minutes_over_limit": 1.812,
+    "exposed_share": 0.031,
+    "missed_trains": 66.0,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "search": {
+    "danger_person_min": 304.573,
+    "minutes_over_limit": 1.375,
+    "exposed_share": 0.025,
+    "missed_trains": 54.938,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_search": {
+    "danger_person_min": 301.141,
+    "minutes_over_limit": 1.312,
+    "exposed_share": 0.024,
+    "missed_trains": 54.938,
+    "passengers": 13314.438,
+    "hard": 0,
+    "truth": 0
+   }
+  },
+  "faulty_and_busy": {
+   "no_action": {
+    "danger_person_min": 6362.177,
+    "minutes_over_limit": 22.188,
+    "exposed_share": 0.25,
+    "missed_trains": 112.25,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 3930.766,
+    "minutes_over_limit": 10.938,
+    "exposed_share": 0.097,
+    "missed_trains": 97.375,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 2
+   },
+   "search": {
+    "danger_person_min": 3830.906,
+    "minutes_over_limit": 10.562,
+    "exposed_share": 0.105,
+    "missed_trains": 106.188,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 1
+   },
+   "habit_search": {
+    "danger_person_min": 3975.859,
+    "minutes_over_limit": 10.188,
+    "exposed_share": 0.095,
+    "missed_trains": 97.312,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 1
+   }
+  },
+  "everything": {
+   "no_action": {
+    "danger_person_min": 8224.448,
+    "minutes_over_limit": 28.875,
+    "exposed_share": 0.281,
+    "missed_trains": 159.0,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 0
+   },
+   "habit_reactive": {
+    "danger_person_min": 7164.443,
+    "minutes_over_limit": 23.125,
+    "exposed_share": 0.221,
+    "missed_trains": 131.438,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 2
+   },
+   "search": {
+    "danger_person_min": 7258.161,
+    "minutes_over_limit": 23.75,
+    "exposed_share": 0.227,
+    "missed_trains": 119.562,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 2
+   },
+   "habit_search": {
+    "danger_person_min": 7205.276,
+    "minutes_over_limit": 23.938,
+    "exposed_share": 0.224,
+    "missed_trains": 117.5,
+    "passengers": 16576.062,
+    "hard": 0,
+    "truth": 2
    }
   }
  },
- "ablation": {
-  "Rule: add the forecast": {
-   "reduction": 0.1766,
-   "low": -0.0138,
-   "high": 0.3352,
-   "runs": 180
+ "large": {
+  "habit_reactive": {
+   "danger_person_min": 0.0,
+   "people_exposed": 0.0,
+   "passengers": 30515.75,
+   "decision_ms": 0.15,
+   "missed_trains": 204.81
   },
-  "Rule: add uncertainty": {
-   "reduction": 0.3077,
-   "low": 0.108,
-   "high": 0.4621,
-   "runs": 180
+  "habit_search": {
+   "danger_person_min": 0.0,
+   "people_exposed": 0.0,
+   "passengers": 30515.75,
+   "decision_ms": 88.53,
+   "missed_trains": 136.0
   },
-  "RL: add the forecast": {
-   "reduction": 0.2599,
-   "low": 0.0752,
-   "high": 0.4491,
-   "runs": 180
+  "no_action": {
+   "danger_person_min": 358.83,
+   "people_exposed": 276.88,
+   "passengers": 30515.75,
+   "decision_ms": 0.04,
+   "missed_trains": 211.81
   },
-  "Search: add uncertainty": {
-   "reduction": 0.0017,
-   "low": -0.3316,
-   "high": 0.2653,
-   "runs": 180
-  },
-  "RL instead of the forecast rule": {
-   "reduction": 0.4394,
-   "low": 0.2269,
-   "high": 0.6297,
-   "runs": 180
-  },
-  "Search instead of the forecast rule": {
-   "reduction": 0.2545,
-   "low": -0.0022,
-   "high": 0.4625,
-   "runs": 180
-  },
-  "Search instead of RL": {
-   "reduction": -0.3299,
-   "low": -0.9682,
-   "high": 0.0575,
-   "runs": 180
-  },
-  "RL instead of the fixed measure": {
-   "reduction": 0.0093,
-   "low": -0.0005,
-   "high": 0.033,
-   "runs": 180
-  },
-  "Search instead of the fixed measure": {
-   "reduction": -0.3175,
-   "low": -0.9436,
-   "high": 0.0661,
-   "runs": 180
-  },
-  "Forecast, on top of the fixed measure": {
-   "reduction": 0.1904,
-   "low": -0.0904,
-   "high": 0.4217,
-   "runs": 180
-  }
- },
- "trigger_sweep": {
-  "Reacts to the present": {
-   "1.5": 1963.0,
-   "2.0": 1864.2,
-   "2.5": 2348.7,
-   "3.0": 2200.3,
-   "3.5": 2608.4,
-   "4.0": 2495.4
-  },
-  "5 min forecast": {
-   "2.5": 1831.3,
-   "3.0": 1669.9,
-   "3.5": 1529.2,
-   "4.0": 1460.9,
-   "4.5": 1304.0,
-   "5.0": 903.7,
-   "5.5": 834.6,
-   "6.0": 1787.6
-  },
-  "10 min forecast": {
-   "2.5": 2574.6,
-   "3.0": 1345.6,
-   "3.5": 2007.6,
-   "4.0": 2196.6,
-   "4.5": 1970.9,
-   "5.0": 1726.4,
-   "5.5": 2160.7,
-   "6.0": 1446.3
-  },
-  "15 min forecast": {
-   "2.5": 2052.2,
-   "3.0": 1934.9,
-   "3.5": 1958.1,
-   "4.0": 1937.4,
-   "4.5": 2250.1,
-   "5.0": 2018.4,
-   "5.5": 1964.4,
-   "6.0": 2010.9
-  },
-  "Perfect 15 min foresight": {
-   "2.5": 1849.9,
-   "3.0": 1760.6,
-   "3.5": 1210.4,
-   "4.0": 1127.7
+  "search": {
+   "danger_person_min": 38.33,
+   "people_exposed": 62.19,
+   "passengers": 30515.75,
+   "decision_ms": 90.78,
+   "missed_trains": 144.5
   }
  },
  "estimation": {
-  "reduction": 0.1686,
-  "low": 0.1546,
-  "high": 0.183,
-  "runs": 210.0
- },
- "estimation_dense": {
-  "reduction": 0.2566,
-  "low": 0.2062,
-  "high": 0.3058,
-  "runs": 198.0
+  "1": {
+   "raw": 0.0443,
+   "est": 0.0348,
+   "raw_dense": 0.7631,
+   "est_dense": 0.6617
+  },
+  "3": {
+   "raw": 0.0443,
+   "est": 0.0312,
+   "raw_dense": 0.7631,
+   "est_dense": 0.6025
+  }
  },
  "forecast": {
   "mean_pinball": {
-   "last_value": 0.0608,
-   "twin_rollout": 0.02817,
-   "gradient_boosting_no_twin": 0.03117,
-   "gradient_boosting": 0.0226,
-   "gnn": 0.02103
+   "last_value": 0.06453,
+   "twin_rollout": 0.0215,
+   "gradient_boosting_no_twin": 0.03327,
+   "gradient_boosting_no_spread": 0.02033,
+   "gradient_boosting": 0.01983,
+   "gnn": 0.01997
   },
   "selected": "gnn",
   "lead_over_second": {
-   "second": "gradient_boosting",
-   "mean": 0.001542,
+   "lowest_loss": "gradient_boosting",
+   "second": "gnn",
+   "mean": 0.000154,
    "ci95": [
-    0.001338,
-    0.001755
+    -6.4e-05,
+    0.000368
    ]
   },
-  "test_runs": 210,
-  "train_runs": 630
- },
- "alarms": {
-  "reactive:4.0": {
-   "events": 454,
-   "missed": 0.956,
-   "lead": 3.0,
-   "alarms": 502,
-   "false": 0.195
-  },
-  "reactive:3.0": {
-   "events": 454,
-   "missed": 0.822,
-   "lead": 1.728,
-   "alarms": 785,
-   "false": 0.446
-  },
-  "reactive:2.0": {
-   "events": 454,
-   "missed": 0.52,
-   "lead": 1.468,
-   "alarms": 2203,
-   "false": 0.782
-  },
-  "last_value:upper": {
-   "events": 454,
-   "missed": 0.694,
-   "lead": 1.547,
-   "alarms": 1241,
-   "false": 0.638
-  },
-  "twin_rollout:upper": {
-   "events": 454,
-   "missed": 0.262,
-   "lead": 11.97,
-   "alarms": 1195,
-   "false": 0.692
-  },
-  "gradient_boosting:upper": {
-   "events": 454,
-   "missed": 0.187,
-   "lead": 12.499,
-   "alarms": 1534,
-   "false": 0.774
-  },
-  "gradient_boosting:median": {
-   "events": 454,
-   "missed": 0.575,
-   "lead": 10.42,
-   "alarms": 703,
-   "false": 0.427
-  },
-  "gnn:upper": {
-   "events": 454,
-   "missed": 0.088,
-   "lead": 13.785,
-   "alarms": 1762,
-   "false": 0.821
-  },
-  "gnn:median": {
-   "events": 454,
-   "missed": 0.267,
-   "lead": 12.802,
-   "alarms": 774,
-   "false": 0.553
+  "test_runs": 140,
+  "train_runs": 420,
+  "unseen_conditions": {
+   "behaviour": {
+    "last_value": {
+     "demand": {
+      "pinball": 0.09197,
+      "coverage_warned": 0.747
+     },
+     "stair_cap": {
+      "pinball": 0.06668,
+      "coverage_warned": 0.746
+     },
+     "react_scale": {
+      "pinball": 0.07487,
+      "coverage_warned": 0.74
+     },
+     "comply": {
+      "pinball": 0.06363,
+      "coverage_warned": 0.745
+     }
+    },
+    "twin_rollout": {
+     "demand": {
+      "pinball": 0.03374,
+      "coverage_warned": 0.775
+     },
+     "stair_cap": {
+      "pinball": 0.02525,
+      "coverage_warned": 0.63
+     },
+     "react_scale": {
+      "pinball": 0.02847,
+      "coverage_warned": 0.763
+     },
+     "comply": {
+      "pinball": 0.03181,
+      "coverage_warned": 0.646
+     }
+    },
+    "gradient_boosting_no_twin": {
+     "demand": {
+      "pinball": 0.04907,
+      "coverage_warned": 0.746
+     },
+     "stair_cap": {
+      "pinball": 0.04005,
+      "coverage_warned": 0.792
+     },
+     "react_scale": {
+      "pinball": 0.03744,
+      "coverage_warned": 0.757
+     },
+     "comply": {
+      "pinball": 0.03264,
+      "coverage_warned": 0.711
+     }
+    },
+    "gradient_boosting_no_spread": {
+     "demand": {
+      "pinball": 0.03228,
+      "coverage_warned": 0.724
+     },
+     "stair_cap": {
+      "pinball": 0.02358,
+      "coverage_warned": 0.871
+     },
+     "react_scale": {
+      "pinball": 0.02658,
+      "coverage_warned": 0.751
+     },
+     "comply": {
+      "pinball": 0.02923,
+      "coverage_warned": 0.544
+     }
+    },
+    "gradient_boosting": {
+     "demand": {
+      "pinball": 0.03143,
+      "coverage_warned": 0.755
+     },
+     "stair_cap": {
+      "pinball": 0.0235,
+      "coverage_warned": 0.764
+     },
+     "react_scale": {
+      "pinball": 0.02623,
+      "coverage_warned": 0.748
+     },
+     "comply": {
+      "pinball": 0.02912,
+      "coverage_warned": 0.537
+     }
+    },
+    "gnn": {
+     "demand": {
+      "pinball": 0.03004,
+      "coverage_warned": 0.716
+     },
+     "stair_cap": {
+      "pinball": 0.02232,
+      "coverage_warned": 0.743
+     },
+     "react_scale": {
+      "pinball": 0.02485,
+      "coverage_warned": 0.771
+     },
+     "comply": {
+      "pinball": 0.02787,
+      "coverage_warned": 0.633
+     }
+    }
+   },
+   "left_out_scenario": {
+    "platform_change": {
+     "trained_without_it": {
+      "pinball": 0.02276,
+      "coverage_warned": 0.755
+     },
+     "trained_with_it": {
+      "pinball": 0.02205,
+      "coverage_warned": 0.762
+     },
+     "twin_rollout": {
+      "pinball": 0.02364,
+      "coverage_warned": 0.759
+     }
+    },
+    "long_delay": {
+     "trained_without_it": {
+      "pinball": 0.02258,
+      "coverage_warned": 0.81
+     },
+     "trained_with_it": {
+      "pinball": 0.02221,
+      "coverage_warned": 0.816
+     },
+     "twin_rollout": {
+      "pinball": 0.02394,
+      "coverage_warned": 0.809
+     }
+    },
+    "fob_closed": {
+     "trained_without_it": {
+      "pinball": 0.01682,
+      "coverage_warned": 0.843
+     },
+     "trained_with_it": {
+      "pinball": 0.01392,
+      "coverage_warned": 0.806
+     },
+     "twin_rollout": {
+      "pinball": 0.01489,
+      "coverage_warned": 0.779
+     }
+    }
+   }
   }
  },
- "shift": {
-  "no_action": {
-   "low_compliance": 4308.7,
-   "narrow_stairs": 4667.2,
-   "more_people": 19898.0,
-   "fast_reaction": 5201.8,
-   "ignore_calls": 4308.7
+ "real_level_speed": {
+  "bins": 22,
+  "mean_abs_error": 0.074,
+  "bias": -0.043
+ },
+ "micro": {
+  "mean_abs_difference_percent": {
+   "peak_landing_density": 24.9,
+   "stair_flow_per_m_min": 13.2,
+   "t95_s": 6.2
   },
-  "reactive_limit": {
-   "low_compliance": 2885.7,
-   "narrow_stairs": 2648.5,
-   "more_people": 11666.1,
-   "fast_reaction": 3642.7,
-   "ignore_calls": 2777.1
-  },
-  "reactive_tuned": {
-   "low_compliance": 1805.8,
-   "narrow_stairs": 1834.1,
-   "more_people": 10655.3,
-   "fast_reaction": 2555.0,
-   "ignore_calls": 3063.7
-  },
-  "forecast_rule": {
-   "low_compliance": 1331.9,
-   "narrow_stairs": 1059.7,
-   "more_people": 7643.9,
-   "fast_reaction": 1631.7,
-   "ignore_calls": 2332.4
-  },
-  "always_stagger": {
-   "low_compliance": 1875.2,
-   "narrow_stairs": 1532.4,
-   "more_people": 8030.2,
-   "fast_reaction": 1849.4,
-   "ignore_calls": 3039.9
-  },
-  "rl": {
-   "low_compliance": 1880.3,
-   "narrow_stairs": 1529.3,
-   "more_people": 8061.7,
-   "fast_reaction": 1845.2,
-   "ignore_calls": 3033.4
-  },
-  "search": {
-   "low_compliance": 1234.9,
-   "narrow_stairs": 835.7,
-   "more_people": 7109.1,
-   "fast_reaction": 1410.1,
-   "ignore_calls": 1924.2
+  "correlation_across_cases": {
+   "peak_landing_density": 0.983,
+   "stair_flow_per_m_min": 0.926,
+   "t95_s": 0.995
   }
  }
 }

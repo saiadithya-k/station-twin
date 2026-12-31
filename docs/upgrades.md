@@ -31,6 +31,7 @@ Every rule-based family got the same 16 tuning attempts on the same 48 evenings;
 **Question:** what stops simulation search from doing better?
 **Experiment:** I gave the search perfect knowledge of one thing at a time. Knowing exactly how passengers behave barely helped. Knowing the exact state of the crowd helped a lot.
 **Idea:** one twin is always wrong somewhere. So run three, each with different passengers and habits, correct all of them with the same cameras, and try every action on all three.
+**Result:** it did not clearly work. The state estimate improved by 10%, but dangerous crowding fell only 4% (-12 to 18%), which could be luck. A promising pilot is not a result.
 **What was dropped:** five twins and a "plan for the worst twin" rule gave no measured gain. Learning each camera's lasting error gave none either.
 
 ## 6. Harder tests for the forecaster
@@ -44,3 +45,19 @@ The comparisons were fixed in code before the final run. Each uses the same even
 
 ## 9. Production
 The dashboard no longer needs PyTorch: the network was rewritten in NumPy and gives the same output. Visitors have separate sessions. Model files carry hashes, and the server refuses a file that does not match.
+
+## Before and after
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Large surge, peak density (detailed model: 4.4) | 5.3 | 4.5 |
+| Longest jam | over 2 hours | clears; tested |
+| Error of the crowd estimate against raw cameras | 17% lower | 30% lower |
+| Forecaster tested on scenario types left out of training | no | yes, three |
+| Policies compared; evenings per scenario | 14; 30 | 14; 40 |
+| Published baseline, equal tuning | no | yes |
+| Significance tests with correction | no | yes |
+| Independent safety audit | no | 6,864 evenings, no hard rule broken |
+| Server memory | about 790 MB | about 215 MB |
+
+Version 1 and version 2 crowding numbers cannot be compared directly, because the simulator itself changed.

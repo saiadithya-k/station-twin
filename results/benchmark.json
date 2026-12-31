@@ -1,16 +1,16 @@
 {
  "python": "3.13.18",
  "cores": 2,
- "start_up_s": 0.27,
- "memory_loaded_mb": 185,
- "simulated_evening_s": 0.103,
- "times_faster_than_real_time": 139223,
- "memory_one_session_mb": 266,
- "memory_four_sessions_mb": 266,
+ "start_up_s": 0.25,
+ "memory_loaded_mb": 116,
+ "simulated_evening_s": 0.104,
+ "times_faster_than_real_time": 137884,
+ "memory_one_session_mb": 214,
+ "memory_four_sessions_mb": 215,
  "one_minute_step_ms": {
-  "median": 20.8,
-  "p95": 162.8,
-  "worst": 261.1
+  "median": 20.4,
+  "p95": 186.0,
+  "worst": 310.8
  },
  "pytorch_loaded": false
 }

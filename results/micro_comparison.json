@@ -19,8 +19,8 @@
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 1.39,
-    "fast": 0.0559
+    "detailed": 1.51,
+    "fast": 0.0877
    }
   },
   {
@@ -41,8 +41,8 @@
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 4.81,
-    "fast": 0.0866
+    "detailed": 5.33,
+    "fast": 0.0691
    }
   },
   {
@@ -63,8 +63,8 @@
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 19.55,
-    "fast": 0.0483
+    "detailed": 21.28,
+    "fast": 0.0574
    }
   },
   {
@@ -85,8 +85,8 @@
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 5.85,
-    "fast": 0.0461
+    "detailed": 7.46,
+    "fast": 0.0713
    }
   },
   {
@@ -107,8 +107,8 @@
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 21.5,
-    "fast": 0.0479
+    "detailed": 28.71,
+    "fast": 0.0792
    }
   }
  ],
