@@ -108,5 +108,5 @@ $("#wigo").onclick = () => run(async () => {
     (r.allowed ? `<p><button id="wiok">Do it now</button></p>` : `<p class="no">The safety layer does not allow this now: ${esc(r.reason)}.</p>`);
   const a = $("#wi").value; if (r.allowed) $("#wiok").onclick = () => run(async () => { S = (await api("approve", { action: a })).state; $("#wiout").innerHTML = ""; render(); });
 });
-const DEMO_SEED = 70001;
+const DEMO_SEED = 70058;
 (async () => { L = await api("layout"); S = await api("state"); $("#scenario").innerHTML = Object.entries(L.scenarios).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(""); $("#scenario").value = S.scenario; $("#seed").value = S.seed; $("#models").textContent = `Forecast model: ${L.forecaster.replaceAll("_", " ")}. Explanations: ${L.explainer}.`; drawMap(); guide(0); render(); })();

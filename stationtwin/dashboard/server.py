@@ -26,7 +26,7 @@ LOCK = threading.Lock()
 
 
 class Session:
-    def __init__(self, scenario="platform_change", seed=70_001):
+    def __init__(self, scenario="platform_change", seed=70_058):
         self.scenario, self.seed = scenario, seed
         self.ev = Evening(scenario, seed, FORECASTER); self.shadow = StationSim(scenario, seed)
         self.policy = SearchPolicy(); self.pending = None; self.log = []; self.series = []; self.ctx = None; self.snooze = {}
@@ -112,7 +112,7 @@ S = Session()
 
 class Start(BaseModel):
     scenario: str = "platform_change"
-    seed: int = 70_001
+    seed: int = 70_058
 
 
 class Step(BaseModel):

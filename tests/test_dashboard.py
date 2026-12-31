@@ -9,7 +9,7 @@ def api():
 
 
 def test_late_platform_change_demo_from_start_to_end(api):
-    s = api.post("/api/start", json=dict(scenario="platform_change", seed=70001)).json()
+    s = api.post("/api/start", json=dict(scenario="platform_change", seed=70058)).json()
     assert s["scenario"] == "platform_change" and s["minute"] == 30
     approved = 0
     while not s["done"]:
@@ -22,7 +22,7 @@ def test_late_platform_change_demo_from_start_to_end(api):
 
 
 def test_reject_leaves_station_unchanged_and_snoozes(api):
-    s = api.post("/api/start", json=dict(scenario="platform_change", seed=70001)).json()
+    s = api.post("/api/start", json=dict(scenario="platform_change", seed=70058)).json()
     while not s["pending"]:
         s = api.post("/api/step", json=dict(minutes=1)).json()
     a, c = s["pending"]["action"], s["controls"]; s = api.post("/api/reject", json={}).json()
