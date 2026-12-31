@@ -15,13 +15,14 @@
 - `/health`: version and loaded model
 - `/metrics`: request counts and times, decisions, and how well the forecast band is holding, in Prometheus format
 
-## Free hosting (not published yet)
-The server needs about 215 MB of memory, so it should fit a 512 MB free plan. Free plans sleep when idle and have slow processors, so the first visit takes longer.
+## Hosting
+The live version runs on Vercel's free plan at [station-twin.vercel.app](https://station-twin.vercel.app). `vercel.json` tells Vercel to build the `Dockerfile` and run it in Mumbai. Every push to `main` publishes a new version.
 
-- **Render:** `render.yaml` describes the service. Connect the GitHub repository and choose Blueprint.
-- **Hugging Face Spaces:** create a Docker Space, push the repository, and add `sdk: docker` and `app_port: 8000` to the README header it asks for.
+Vercel may answer one visitor from several servers. So the browser keeps a short recipe of the evening (scenario, number and clicks) in a cookie, and any server can repeat it exactly. Rebuilding a whole evening takes up to about 14 seconds, but is rarely needed.
 
-Before publishing, check that you are happy with a public page that carries your name, and keep the "simulated, not certified" notice visible. The page stores one anonymous cookie to keep visitors apart. It collects no personal data.
+`render.yaml` describes the same service for Render, which asks for a payment card even on its free plan.
+
+The page stores two anonymous cookies, one to keep visitors apart and one for the recipe. It collects no personal data.
 
 ## Models
 `models/selected.json` is the registry: selected model, version, training settings, and a hash of every model file. The server refuses to start with a model file that does not match its hash.

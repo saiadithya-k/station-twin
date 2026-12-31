@@ -106,7 +106,7 @@ const Scene = (() => {
     heat: d => css(heat(d)),
     init(canvas, layout, pick, over) {
       cv = canvas; g = cv.getContext("2d"); names = layout.names; area = layout.area; for (const n in Z) dens[n] = 0; new ResizeObserver(size).observe(cv); size();
-      cv.addEventListener("click", e => pick(hit(e))); cv.addEventListener("mousemove", e => { hover = hit(e); over(hover, e); ask(); }); cv.addEventListener("mouseleave", e => { hover = null; over(null, e); ask(); }); document.addEventListener("visibilitychange", ask); document.fonts.ready.then(ask);
+      cv.addEventListener("click", e => pick(hit(e))); cv.addEventListener("mousemove", e => { hover = hit(e); over(hover, e); ask(); }); cv.addEventListener("mouseleave", e => { hover = null; over(null, e); ask(); }); document.addEventListener("visibilitychange", ask); for (const f of ["500 16px Khand", "600 17px Khand"]) document.fonts.load(f).then(ask);
     },
     show(values, options, jump) {
       opt = options; for (const n in Z) dens[n] = shut(n) ? 0 : values[names.indexOf(n)]; people_to(jump);

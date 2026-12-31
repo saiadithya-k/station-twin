@@ -12,7 +12,7 @@
 <h3 align="center">A digital twin of a busy Indian railway junction.<br>It sees a dangerous crowd coming up to 15 minutes early, and suggests what to do.</h3>
 
 <p align="center">
-  <a href="docs/media/demo.mp4"><b>Watch the 2-minute video</b></a> &nbsp;&nbsp; <a href="#run-it"><b>Run it</b></a> &nbsp;&nbsp; <a href="docs/report.md"><b>Read the report</b></a>
+  <a href="https://station-twin.vercel.app"><b>Open the live station</b></a> &nbsp;&nbsp; <a href="docs/media/demo.mp4"><b>Watch the 2-minute video</b></a> &nbsp;&nbsp; <a href="#run-it"><b>Run it</b></a> &nbsp;&nbsp; <a href="docs/report.md"><b>Read the report</b></a>
 </p>
 
 ## Same evening, two endings
@@ -77,6 +77,8 @@ Every table: [results/tables.md](results/tables.md)
 
 ## Run it
 
+**In your browser:** [station-twin.vercel.app](https://station-twin.vercel.app). The first visit can take a few seconds to wake up.
+
 **Windows:** download the project and double-click `start_dashboard.bat`.
 
 **Any system** with Python 3.10 or newer:
@@ -93,7 +95,7 @@ python -m stationtwin.dashboard --open
 Press **Watch the 90-second tour**, or press **Play** and run the station yourself.
 
 <p align="center">
-  <img src="docs/images/dashboard.png" width="100%" alt="The dashboard: a 3D view of the station with crowded stairs in orange and a timeline below.">
+  <a href="https://station-twin.vercel.app"><img src="docs/images/dashboard.png" width="100%" alt="The dashboard: a 3D view of the station with crowded stairs in orange and a timeline below."></a>
 </p>
 
 <details>
