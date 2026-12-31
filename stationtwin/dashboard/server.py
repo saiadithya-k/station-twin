@@ -86,6 +86,8 @@ async def observe(request: Request, call_next: Callable[[Request], Awaitable[Res
     MONITOR.record(getattr(route, "path", "other"), response.status_code, time.perf_counter() - t)
     if fresh:
         response.set_cookie("sid", sid, httponly=True, samesite="lax", max_age=86_400)
+    if request.url.path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-cache"  # check for a new version, reuse the file if unchanged
     session = getattr(request.state, "session", None)
     if session and response.status_code < 400:  # lets another server continue this evening
         response.set_cookie("evening", session.recipe(), httponly=True, samesite="lax", max_age=86_400)
