@@ -138,3 +138,16 @@ def test_forecast_watch_notices_a_bad_forecast():
         good.add(t, np.full(5, 2.0), np.full(5, 1.0), np.full(5, 3.0))
         bad.add(t, np.full(5, 5.0), np.full(5, 1.0), np.full(5, 2.0))
     assert good.report()["state"] == "ok" and bad.report()["state"] == "poor"
+
+
+def test_a_busy_port_is_skipped():
+    import socket
+
+    from stationtwin.dashboard.__main__ import free_port, is_free
+
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        busy = other.getsockname()[1]
+        assert not is_free("127.0.0.1", busy)
+        assert free_port("127.0.0.1", busy) > busy

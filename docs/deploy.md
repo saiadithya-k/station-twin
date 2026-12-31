@@ -5,7 +5,7 @@
 
 | Variable | Meaning | Default |
 |---|---|---|
-| `PORT` | Port of the web server | 8000 |
+| `PORT` | Port of the web server | first free port from 8000 |
 | `MAX_SESSIONS` | Visitors kept in memory at once; the oldest is dropped | 12 |
 | `LOG_LEVEL`, `LOG_FORMAT=text` | Logging; JSON lines by default | `INFO` |
 | `OLLAMA_MODEL` | Let a local LLM phrase explanations, for example `llama3.2` | off |

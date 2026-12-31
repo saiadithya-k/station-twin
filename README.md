@@ -48,7 +48,7 @@ You need Python 3.10 or newer. No GPU.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e .
-python -m stationtwin.dashboard    # then open http://localhost:8000
+python -m stationtwin.dashboard    # then open the address it prints
 ```
 
 Press **Watch the 90-second tour**. It uses an evening picked because the effect is easy to see, and says so.

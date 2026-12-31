@@ -6,10 +6,10 @@ if not exist .venv (
   call .venv\Scripts\activate.bat
   python -m pip install -e . || goto :fail
 ) else ( call .venv\Scripts\activate.bat )
-start "" cmd /c "timeout /t 25 >nul & start http://localhost:8000"
-python -m stationtwin.dashboard || goto :fail
+echo Starting. The page opens by itself. Keep this window open while you use it.
+python -m stationtwin.dashboard --open || goto :fail
 exit /b 0
 :fail
-echo Something failed. The last lines above say what. Python 3.10 or newer must be installed.
+echo Something failed. The lines above say what. If they mention Python, install Python 3.10 or newer.
 pause
 exit /b 1
