@@ -1,5 +1,7 @@
 # Station Twin
 
+[![checks](https://github.com/saiadithya-k/station-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/saiadithya-k/station-twin/actions/workflows/ci.yml)
+
 **Can a station act before a crowd becomes dangerous?** A digital twin of a busy, fictional Indian railway junction that estimates crowding from noisy cameras, forecasts it 5 to 15 minutes ahead, and recommends actions that must pass a coded safety layer.
 
 **In simulation, acting on the forecast cut dangerous crowding by 32%** compared with the same rule reacting at the limit (95% interval 25 to 39%, 240 unseen evenings).
