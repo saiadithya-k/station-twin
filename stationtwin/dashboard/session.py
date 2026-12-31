@@ -302,6 +302,10 @@ class Session:
 RECIPE = re.compile(r"([a-z_]{1,30})~(\d{1,6})~((?:[sad]\d{1,3}|r)(?:\.(?:[sad]\d{1,3}|r)){0,300})?")
 
 
+def minutes_in(recipe: str) -> int:
+    return sum(int(n) for n in re.findall(r"[sa](\d{1,3})", recipe.rpartition("~")[2]))
+
+
 def rebuild(recipe: str, forecaster: Any, llm: Any = None) -> Session | None:
     """Repeats an evening from its recipe. Used when a visitor reaches a server that has not seen them before."""
     m = RECIPE.fullmatch(recipe)

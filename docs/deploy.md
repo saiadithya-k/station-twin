@@ -18,7 +18,7 @@
 ## Hosting
 The live version runs on Vercel's free plan at [station-twin.vercel.app](https://station-twin.vercel.app). `vercel.json` tells Vercel to build the `Dockerfile` and run it in Mumbai. Every push to `main` publishes a new version.
 
-Vercel may answer one visitor from several servers. So the browser keeps a short recipe of the evening (scenario, number and clicks) in a cookie, and any server can repeat it exactly. Rebuilding a whole evening takes up to about 14 seconds, but is rarely needed.
+Vercel may answer one visitor from several servers. So the browser keeps a short recipe of the evening (scenario, number and clicks) in a cookie, and any server can repeat it exactly. A whole evening takes about 14 seconds or more to repeat, so a reopened page starts a new evening if the old one is long.
 
 `render.yaml` describes the same service for Render, which asks for a payment card even on its free plan.
 

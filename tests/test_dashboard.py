@@ -174,3 +174,7 @@ def test_another_server_continues_the_same_evening():
 
     for bad in ["", "nonsense", "festival~1~d999", "festival~1~s5;drop", "no_such~1~s5"]:
         assert rebuild(bad, FORECASTER) is None
+
+    from stationtwin.dashboard.session import minutes_in
+
+    assert minutes_in("fob_closed~70010~s30.d4.a12.r") == 42 and minutes_in("") == 0

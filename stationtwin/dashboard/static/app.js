@@ -131,7 +131,7 @@ const start = (scenario, seed) => run(async () => { stop(); S = await api("start
 $("#ahead").oninput = e => { view = +e.target.value ? String(e.target.value - 1) : "now"; render(); }; $("#ghost").onchange = e => { view = e.target.checked ? "shadow" : "now"; render(); };
 addEventListener("resize", () => S && timeline());
 (async () => {
-  nav(false); $("#guidehead").textContent = "Can a station act before a crowd becomes dangerous?"; $("#guidetext").textContent = "Setting up the station.";
+  nav(false); $("#guidehead").textContent = "Can a station act before a crowd becomes dangerous?"; $("#guidetext").textContent = "Setting up the station. The first visit can take a few seconds.";
   try { L = await api("layout"); S = await api("state"); } catch { return say("The dashboard cannot reach its server. If you run it yourself, start it again."); }
   Scene.init($("#scene"), L, n => { if (beat < 0) { sel = n == sel ? null : n; render(); } }, (n, e) => { const v = values(); tip(e, n && `<b>${esc(L.labels[idx(n)])}</b><br>${v[idx(n)].toFixed(1)} people per m², about ${num(v[idx(n)] * L.area[idx(n)])} people`); });
   const box = $("#scenebox"); box.scrollLeft = (box.scrollWidth - box.clientWidth) * .55;

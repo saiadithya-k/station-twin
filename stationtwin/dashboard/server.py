@@ -26,7 +26,7 @@ from ..safety.actions import ACTIONS, LABELS
 from ..sim.demand import SCENARIO_LABELS, SCENARIOS
 from ..sim.station import build_station
 from .monitoring import Monitor
-from .session import DEMO_SCENARIO, DEMO_SEED, Session, SessionStore
+from .session import DEMO_SCENARIO, DEMO_SEED, Session, SessionStore, minutes_in
 
 setup_logging()
 log = logging.getLogger("stationtwin.dashboard")
@@ -161,6 +161,11 @@ def story() -> dict[str, Any]:
 
 @app.get("/api/state", tags=["station"])
 def state(request: Request) -> dict[str, Any]:
+    """Called once when the page opens. A long evening from another server would take too long to rebuild here."""
+    if request.state.sid not in STORE.items and minutes_in(request.cookies.get("evening", "")) > 45:
+        s = STORE.start(request.state.sid, DEMO_SCENARIO, DEMO_SEED)
+        request.state.session = s
+        return s.state()
     s = mine(request)
     with s.lock:
         return s.state()
