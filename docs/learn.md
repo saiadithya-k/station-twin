@@ -50,6 +50,9 @@ The fast simulator is compared with published walking speeds and with a detailed
 ## 9. Explanations
 The recommendation is fixed first. Then text is written from a fact sheet. A checker reads every number, source and action name in the text and throws the text away if one is unsupported. So even if a language model invents something, the operator does not see it, except when a wrong number happens to equal another true one on the sheet.
 
+## What came out
+The forecast helped the rule (32% less dangerous crowding than reacting at the limit). A fixed habit, announcing platforms coach by coach, did better. The RL agent learned that same habit. Simulation search had the lowest average when people ignored announcements, but had some very bad evenings. Details: `docs/report.md`.
+
 ## Words to know
 | Word | Meaning |
 |---|---|

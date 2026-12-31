@@ -1,7 +1,7 @@
 """Step 9: every table and chart in the README and report.
 
     python -m stationtwin.experiments            # everything, resumes where it stopped
-    python -m stationtwin.experiments --quick    # 3 runs per scenario, to check the pipeline
+    python -m stationtwin.experiments --quick    # 1 run per scenario, to check the pipeline
     python -m stationtwin.experiments --figures  # only redraw from saved results
 
 Seeds: 2000s tune the thresholds, 40000s are the unseen evaluation runs. Every policy meets the same evenings.
@@ -196,10 +196,10 @@ if __name__ == "__main__":
     if a.quick:
         RES = report.RES = ROOT / "results/quick"; RES.mkdir(parents=True, exist_ok=True)
         (RES / "tuned.json").write_text((ROOT / "results/tuned.json").read_text())
-        a.runs = 3
+        a.runs = 1
     n = a.runs
     if not a.figures:
         sensors(n); tune(8); alarms(n)
         table("main", MAIN, SCENARIOS, range(EVAL, EVAL + n))
-        table("shift", SHIFT, RUSH[:5], range(EVAL + 500, EVAL + 500 + max(3, n // 3)), [b for b in BEHAVIOURS if b != "nominal"])
+        table("shift", SHIFT, RUSH[:5], range(EVAL + 500, EVAL + 500 + max(1, n // 3)), [b for b in BEHAVIOURS if b != "nominal"])
     report.build()
