@@ -6,53 +6,42 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="board">
-  <div class="plate"><strong>Navrang Junction</strong><span>Fictional station. Every person and number is simulated.</span></div>
-  <div class="clock" aria-live="off"><b id="clock">17:30</b><span id="scname"></span></div>
-  <div class="run">
-    <label>Scenario <select id="scenario"></select></label>
-    <label>Evening no. <input id="seed" type="number" min="0" max="999999" value="70072"></label>
-    <button id="restart">Start again</button>
-    <span class="gap"></span>
-    <button id="play" class="primary">Play</button>
-    <button id="step1">+1 min</button><button id="step5">+5 min</button>
-    <label class="check"><input id="auto" type="checkbox"> Approve automatically</label>
-  </div>
+<header>
+  <div class="name"><span lang="hi">नवरंग जंक्शन</span><h1>Navrang Junction</h1></div>
+  <div class="when"><b id="clock">17:30</b><span id="scname"></span></div>
+  <nav aria-label="Details">
+    <button data-panel="evening">Choose evening</button><button data-panel="trains">Trains</button><button data-panel="zones">Zones</button><button data-panel="whatif">What if?</button><button data-panel="log">Decisions</button><button data-panel="about">About</button>
+  </nav>
 </header>
-<div id="guide" class="guide">
-  <div class="guidebody"><h2 id="guidehead"></h2><p id="guidetext"></p></div>
-  <div class="guidenav"><button id="tour" class="primary">Watch the 90-second tour</button><button id="back">Back</button><button id="hold">Pause</button><button id="next" class="primary">Next</button><button id="closeguide" class="plain">Close</button></div>
-  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
-</div>
-<div id="message" class="message" role="alert" hidden></div>
-<main>
-  <section class="mapwrap" aria-label="Station map">
-    <div class="maphead">
-      <h2>Crowding</h2>
-      <div class="seg" role="group" aria-label="Time shown on the map">
-        <button data-view="now" class="on">Now</button><button data-view="0">In 5 min</button><button data-view="1">In 10 min</button><button data-view="2">In 15 min</button><button data-view="shadow">Now, if nobody had acted</button>
-      </div>
-      <div class="key" id="key"></div>
-    </div>
-    <svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Plan of the station coloured by people per square metre"></svg>
-    <div class="under">
-      <figure><figcaption><span id="zname"></span><small>People per m². Shaded band: 80% forecast range.</small></figcaption><svg id="zone" viewBox="0 0 480 190"></svg></figure>
-      <figure><figcaption><span>Most crowded zone in the station</span><small><i class="l with"></i>With your decisions <i class="l without"></i>If nobody had acted</small></figcaption><svg id="versus" viewBox="0 0 480 190"></svg></figure>
-      <div><h2>Trains</h2><table id="trains"></table></div>
-      <div><h2>Decisions</h2><ol id="log" class="log"></ol></div>
-    </div>
+
+<main id="stage">
+  <div id="scenebox"><canvas id="scene" role="img" aria-label="View of the station. Each dot is one simulated person. The Zones panel lists the same numbers as text."></canvas></div>
+  <section id="guide" class="guide" aria-live="polite">
+    <h2 id="guidehead"></h2><p id="guidetext"></p>
+    <div class="guidenav"><button id="tour" class="solid">Watch the 90-second tour</button><button id="next" class="solid">Next</button><button id="back">Back</button><button id="hold">Pause</button><button id="closeguide">Close</button></div>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
   </section>
-  <aside>
-    <section id="rec" class="rec" aria-live="polite"></section>
-    <section><h2>Alerts</h2><ul id="alerts" class="alerts"></ul></section>
-    <section id="whatif"><h2>What if?</h2>
-      <p class="hint">Tries one action on the three twins for the next 15 minutes. Nothing changes in the station.</p>
-      <div class="try"><select id="wi"></select><button id="wigo">Try it</button></div><div id="wiout"></div></section>
-    <section id="scorebox"><h2>Tonight so far</h2><table id="score"></table></section>
-  </aside>
+  <section id="panel" class="panel" hidden><button id="panelclose" aria-label="Close panel">Close</button><div id="panelbody"></div></section>
+  <section id="inspect" class="inspect" hidden><button id="inspectclose">Close</button><h2 id="zname"></h2><p id="znow"></p><svg id="zone" viewBox="0 6 340 124" role="img" aria-label="Density in this zone, with forecast"></svg><small>People per m². The shaded area is the 80% forecast range.</small></section>
+  <section id="rec" class="rec" aria-live="polite"></section>
 </main>
-<footer><span id="healthline"></span> Research prototype. It is not certified for safety and must not be used to run a real station. Limits marked "assumed" are listed in configs/limits.yaml. <span id="models"></span></footer>
+<div id="message" class="message" role="alert" hidden></div>
+
+<section class="deck" aria-label="Time">
+  <div class="run">
+    <button id="play" class="solid">Play</button><button id="step5">+5 min</button>
+    <label class="check"><input id="auto" type="checkbox"> Approve for me</label>
+  </div>
+  <div class="tl">
+    <div class="tlhead"><span id="score"></span>
+      <span class="look"><label for="ahead">Look ahead</label><input id="ahead" type="range" min="0" max="3" step="1" value="0" aria-valuetext="Now"><output id="aheadout">Now</output><label class="check"><input id="ghost" type="checkbox"> Show it if nobody had acted</label></span>
+    </div>
+    <svg id="time" role="img" aria-label="Most crowded zone through the evening, with your decisions and without any"></svg>
+  </div>
+</section>
+<footer>Fictional station. Every person and number is simulated. Research prototype, not certified for safety.</footer>
 <div id="tip" role="tooltip"></div>
+<script src="/static/scene.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

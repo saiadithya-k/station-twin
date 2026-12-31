@@ -4,5 +4,6 @@ data/generated
 data/vision
 results/quick
 results/history
+docs/media
 tests
 **/__pycache__

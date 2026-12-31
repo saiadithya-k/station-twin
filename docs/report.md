@@ -112,7 +112,7 @@ Reductions are in person-minutes above 4 people/m², paired over 240 evenings (4
 | Habit + reactive rule (best simple method) | 496 | 374 | 67 | 2.8 |
 | Habit + ensemble search | 448 | 360 | 49 | 11.1 |
 | Search on one twin | 416 | 366 | 52 | 12.1 |
-| **Search on the ensemble** | **398** | **354** | **50** | 11.0 |
+| **Search on the ensemble** | **397** | **354** | **50** | 11.0 |
 | Search with perfect knowledge (not possible in practice) | 294 | 259 | 44 | 7.5 |
 
 ![Planned comparisons](../results/figures/planned_comparisons.png)
@@ -135,7 +135,7 @@ Ensemble search beat the best simple method by 20% [8, 30], p = 0.005, and cut m
 
 **Not demonstrably.** Planning on three twins gave 4% less dangerous crowding than planning on one, with an interval from 12% worse to 18% better (p = 1.0). The pilot had suggested about 40%. A likely reason, which I have not isolated, is the simulator: the pilot ran before its second correction, when hidden gridlock could turn a small state error into an evening-long jam. The estimate itself did improve; see 7.6.
 
-What survives is the diagnosis: perfect knowledge of the crowd's state still leads by 26% (294 against 398), so seeing better remains the most valuable direction.
+What survives is the diagnosis: perfect knowledge of the crowd's state still leads by 26% (294 against 397), so seeing better remains the most valuable direction.
 
 ### 7.5 Reinforcement learning
 

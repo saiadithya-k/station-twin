@@ -8,6 +8,7 @@
 | [JuPedSim](https://www.jupedsim.org) | Detailed FOB model | LGPL-3.0, installed from PyPI |
 | Pedestrian recordings of Forschungszentrum Jülich, as shipped with [PedPy](https://github.com/PedestrianDynamics/PedPy) | Real walking speed and two-way flow | Only derived summary numbers are in `data/real/`; the trajectories are not redistributed |
 | Counting errors on ShanghaiTech photos | Camera error in the simulator | Own measurement, one line per photo (true and predicted count) in `data/real/`; no photos |
+| Khand (Indian Type Foundry) and Mukta (Ek Type) fonts | Dashboard lettering | SIL Open Font License 1.1, text in `stationtwin/dashboard/static/fonts-licence.txt` |
 | PyTorch, LightGBM, Stable-Baselines3, Gymnasium, FastAPI, Numba, scikit-learn | Models and server | Permissive licences (BSD, MIT, Apache 2.0) |
 
 Not used: `data.gov.in` publishes an Indian Railways timetable, but its catalogue page listed no files when checked on 31 December 2026.
