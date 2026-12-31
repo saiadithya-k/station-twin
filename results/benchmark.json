@@ -1,0 +1,16 @@
+{
+ "python": "3.13.18",
+ "cores": 2,
+ "start_up_s": 0.27,
+ "memory_loaded_mb": 185,
+ "simulated_evening_s": 0.103,
+ "times_faster_than_real_time": 139223,
+ "memory_one_session_mb": 266,
+ "memory_four_sessions_mb": 266,
+ "one_minute_step_ms": {
+  "median": 20.8,
+  "p95": 162.8,
+  "worst": 261.1
+ },
+ "pytorch_loaded": false
+}

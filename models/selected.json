@@ -1,6 +1,6 @@
 {
  "selected": "gnn",
- "version": "2026.12.31-0723",
+ "version": "2026.12.31-0836",
  "settings": {
   "hidden": 64,
   "layers": 3,
@@ -59,20 +59,20 @@
   "twin_mean_10",
   "twin_mean_15"
  ],
- "training_data_sha256": "eb74b905943c4c84e83daf1f5f460acce92027aa9ce42a76341938a65c3a1fc6",
+ "training_data_sha256": "be6a1e1161b6561424d34126292e49c44914d7560c36cffa49662ab8d2608259",
  "files": {
-  "gnn.npz": "0b7b9d9a604ea50f027617cab68d2fe6a9785e34d62afb07a996eb004c738ac8",
-  "gnn.pt": "70c0636d831960a44c7d7c52d667b2336a305521d4f2ee27c7fd62205a182e5d",
-  "gnn_offsets.npy": "33bbf8eed76d8a85af06d3d055f54e3c5334cecd367be1885be62b2af47d9944",
-  "gradient_boosting.joblib": "f6eb39d5e4c943ff8c7d10e9ab220bf8814201423789332ce57fe62cb7374b78",
-  "gradient_boosting_no_spread.joblib": "d1c69c8bb2a3e619089cab3b663133352499e7893227c74f88c4ced9757d4e4a",
-  "gradient_boosting_no_spread_offsets.npy": "a515bc6b4c264e09fb05e9cf1a59180eb22671cd2a26b3a4a5d981180af12e59",
-  "gradient_boosting_no_twin.joblib": "37782ea52706bfaa507040e9a59728b8109c8f14483648b8fe030b5040d3f629",
-  "gradient_boosting_no_twin_offsets.npy": "881d10c9e77e33995591499be934a7fd1d92e6184833daf01c17ee2295056056",
-  "gradient_boosting_offsets.npy": "dc82152f04212d81aa36d8428afd7175d7a9a9f231ef2b7404d411430c24d8cc",
-  "last_value_offsets.npy": "9a705f5d015843d66782e5617569bd4a9cc1c78da285e96157d39d74be43603b",
+  "gnn.npz": "146f4824b535f0ada865e5080d52ef96edbbcea8ac85188aaeda1d62f879070e",
+  "gnn.pt": "44b20f40a9ba64a456e68cb72152ba2a20cb98d74a25f963b29d5df68e6a17eb",
+  "gnn_offsets.npy": "72797d2e0a38e1ab812e96b5e2789509b43a6a8a3ea20465f20e6acfc9eef92e",
+  "gradient_boosting.joblib": "f3a9c8d8fd10ea5954460f36365bc373e0ed7afd3dd129b792963eff1eda1432",
+  "gradient_boosting_no_spread.joblib": "d1704167b4f2ad6131506d6829effdda2a90f013197572a5c19f33950cc6d755",
+  "gradient_boosting_no_spread_offsets.npy": "b13f2faf5b8ffdf9a957ba52f062033fd9c01053b6e69e71e179b6ef5a552a34",
+  "gradient_boosting_no_twin.joblib": "f40ee8c44c9247a7b281e256217f9f282892b06bd15f31488290732c3e0e4071",
+  "gradient_boosting_no_twin_offsets.npy": "4c1f153268be90082ce4acef2ed80d99bf07a21f9276891eb9ed0f9e384979bd",
+  "gradient_boosting_offsets.npy": "4f11356220f84a18ce19f5ba027b448f672e91518a569234af4ceb18977dd5fc",
+  "last_value_offsets.npy": "e69f34a6741653e894ceb644661f0a84beeaa8b9b66fecf3c0cb077256690104",
   "rl.zip": "dadcb6b6a402adf1af8f2ed313b45b3dd090482bf9f15880430fee70b1724c82",
   "rl_no_forecast.zip": "867405d79052afbd504c5ae4fe77abf070a00c459dd3c3eed7fe772c03686318",
-  "twin_rollout_offsets.npy": "6eee3e554a536f37998dc2ec09811fba80e8d005c61fb3d7023c4e942c0211d6"
+  "twin_rollout_offsets.npy": "f361adaab4a24cfd537f5a4ff4ab2e687c0df6d87d02d16ec3384211dd46fb27"
  }
 }
