@@ -23,6 +23,10 @@ STAIR_UP = (0.610, 3.722)
 STAIR_DOWN = (0.694, 3.802)
 RHO_HARD = 6.5  # nobody can enter a cell above this (assumed)
 SUPPLY_FLOOR = 0.2  # flow through a packed crowd never drops to zero: people still filter past (assumed)
+# Measured: real two-way streams at 4.0 to 4.6 people/m2 still moved 0.63 people per metre and second, half of the
+# model's peak flow (data/real/pedestrian_speed_density.json).
+SUPPLY_SWAP = 0.5
+LANE_SHARE = 0.35  # (assumed)
 SUPPLY_JOIN = 0.05  # few people choose to join a packed crowd (assumed)
 
 
@@ -146,6 +150,7 @@ def advance(
     vdn = np.zeros(nc)
     sup = np.zeros(nc)
     allow = np.zeros((npor, 2))
+    swap = np.zeros((npor, 2))
     bcred = np.zeros((ntr, 2))
     for _s in range(nsteps):
         t = tstep * dt
@@ -261,7 +266,9 @@ def advance(
                 # A queue moves up as fast as its front is served. Without this, a full landing in front of free stairs
                 # would discharge more slowly the fuller it gets, which measured queues do not do.
                 j = J_UP * stair_cap if (kind[c] == 2 or kind[n] == 2) else J_LEVEL
-                front = pw[q] * j * max(sup[n], 0.05) * share[q, 0 if pa[q] == c else 1]
+                mine = share[q, 0 if pa[q] == c else 1]
+                low = SUPPLY_SWAP if (mine < 1 and fob[n] > 0) else SUPPLY_JOIN
+                front = pw[q] * j * max(sup[n], low) * mine
                 sp = max(sp, min(0.6, front * length[c] / (rho[c] * area[c])))
             if pdist[p] > 0:
                 pdist[p] -= sp * pspeed[p] * dt
@@ -284,6 +291,11 @@ def advance(
             if st_:
                 j = J_UP * stair_cap
             f0 = r0 / (r0 + r1)
+            if r0 > 0 and r1 > 0:
+                # Streams form lanes: the weaker one keeps up to a third of the width if it has the people to fill it.
+                full = pw[q] * j * dt
+                f0 = max(f0, min(LANE_SHARE, r0 / full))
+                f0 = min(f0, 1 - min(LANE_SHARE, r1 / full))
             share[q, 0] = f0
             share[q, 1] = 1 - f0
             eff = 1.0
@@ -304,11 +316,23 @@ def advance(
             else:
                 c0 = cap * f0
                 c1 = cap * (1 - f0)
-            # people already on stairs or a deck are pushed through; people outside mostly stop joining
-            c0 *= max(sup[b], SUPPLY_FLOOR if kind[a] == 2 or kind[a] == 3 else SUPPLY_JOIN)
-            c1 *= max(sup[a], SUPPLY_FLOOR if kind[b] == 2 or kind[b] == 3 else SUPPLY_JOIN)
+            # People already on stairs or a deck are pushed through; people outside mostly stop joining. When two
+            # streams meet head-on in a packed crowd they still swap places, as real two-way corridors show.
+            low0 = SUPPLY_FLOOR if kind[a] == 2 or kind[a] == 3 else SUPPLY_JOIN
+            low1 = SUPPLY_FLOOR if kind[b] == 2 or kind[b] == 3 else SUPPLY_JOIN
+            if r0 > 0 and r1 > 0 and fob[a] > 0 and fob[b] > 0:
+                low0 = low1 = SUPPLY_SWAP
+            c0 *= max(sup[b], low0)
+            c1 *= max(sup[a], low1)
             allow[q, 0] = min(credit[q, 0] + c0, c0 + 1)
             allow[q, 1] = min(credit[q, 1] + c1, c1 + 1)
+        # In a packed two-way stream, as many people as can pass in both directions simply trade places.
+        for q in range(npor):
+            k2 = 0.0
+            if req[q, 0] > 0 and req[q, 1] > 0 and fob[pa[q]] > 0 and fob[pb[q]] > 0:
+                k2 = np.floor(min(allow[q, 0], allow[q, 1], req[q, 0], req[q, 1]))
+            swap[q, 0] = k2
+            swap[q, 1] = k2
         # moves
         for p in range(ptr):
             if pdist[p] > 0 or pwait[p] == 1 or pstat[p] != INSIDE:
@@ -319,7 +343,10 @@ def advance(
                 continue
             q = pid[c, n]
             d = 0 if pa[q] == c else 1
-            if allow[q, d] >= 1 and N[n] < RHO_HARD * area[n]:
+            fits = N[n] < RHO_HARD * area[n]
+            if allow[q, d] >= 1 and (fits or swap[q, d] >= 1):
+                if not fits:
+                    swap[q, d] -= 1
                 allow[q, d] -= 1
                 flow[q, d] += 1
                 N[c] -= 1

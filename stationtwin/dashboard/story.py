@@ -25,6 +25,8 @@ def averages() -> dict[str, Any] | None:
     if not f.exists():
         return None
     s = json.loads(f.read_text(encoding="utf-8"))
+    if "planned" not in s:
+        return None
     planned = {(c["first"], c["second"]): c for c in s["planned"]}
     a, b = planned[("search", "no_action")], planned[("search", "habit_reactive")]
     keep = ("reduction", "low", "high", "p_holm", "evenings", "first_mean", "second_mean")

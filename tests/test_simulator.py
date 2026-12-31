@@ -111,3 +111,31 @@ def test_validation_error_is_within_stated_bounds():
     assert r["level_speed_mean_abs_error_m_s"] < 0.15
     assert max(r[f"emergent_{k}_mean_abs_error_m_s"] for k in ("stairs_up", "stairs_down", "deck")) < 0.15
     assert r["speedup_vs_real_time"] > 1000
+
+
+def test_more_people_never_means_less_flow():
+    """Version 1 failed this: a full landing choked free stairs."""
+    from stationtwin.sim.validate import corridor
+
+    flow = [next(x[2] for x in corridor(rate, 0.5) if x[0] == "S1c") for rate in (2, 3, 4, 5, 6)]
+    assert all(b > 0.95 * a for a, b in zip(flow, flow[1:])), flow
+
+
+def test_packed_two_way_stairs_do_not_lock_up():
+    """Version 1 failed this too: opposing streams blocked each other for hours."""
+    from stationtwin.sim.validate import two_way_jam
+
+    density, people = two_way_jam(seeds=(1,))
+    assert density > 4 and people > 10
+
+
+def test_delay_reaches_the_control_room_in_steps():
+    from stationtwin.sim.demand import known_delay
+
+    x = dict(arr=150, delayed=50)
+    seen = [known_delay(x, m) for m in (60, 80, 100, 115, 200)]
+    assert seen[0] == 0 and seen == sorted(seen) and seen[-1] == 50
+
+
+def test_festival_and_faulty_sensors_are_different_evenings():
+    assert not np.array_equal(StationSim("festival", 7).pspawn, StationSim("faulty_sensors", 7).pspawn)

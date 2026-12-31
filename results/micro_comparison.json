@@ -14,13 +14,13 @@
    "fast": {
     "peak_landing_density": 0.4,
     "seconds_over_4": 0.0,
-    "stair_flow_per_m_min": 27.59,
-    "t95_s": 220.27,
+    "stair_flow_per_m_min": 27.13,
+    "t95_s": 224.97,
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 1.45,
-    "fast": 0.0828
+    "detailed": 1.39,
+    "fast": 0.0559
    }
   },
   {
@@ -34,15 +34,15 @@
     "people_through": 1.0
    },
    "fast": {
-    "peak_landing_density": 1.59,
+    "peak_landing_density": 1.51,
     "seconds_over_4": 0.0,
-    "stair_flow_per_m_min": 45.66,
-    "t95_s": 217.95,
+    "stair_flow_per_m_min": 45.96,
+    "t95_s": 221.91,
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 5.69,
-    "fast": 0.083
+    "detailed": 4.81,
+    "fast": 0.0866
    }
   },
   {
@@ -56,15 +56,15 @@
     "people_through": 1.0
    },
    "fast": {
-    "peak_landing_density": 5.33,
-    "seconds_over_4": 194.35,
-    "stair_flow_per_m_min": 32.04,
-    "t95_s": 387.51,
+    "peak_landing_density": 4.5,
+    "seconds_over_4": 123.09,
+    "stair_flow_per_m_min": 40.47,
+    "t95_s": 335.01,
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 23.7,
-    "fast": 0.0828
+    "detailed": 19.55,
+    "fast": 0.0483
    }
   },
   {
@@ -80,13 +80,13 @@
    "fast": {
     "peak_landing_density": 0.24,
     "seconds_over_4": 0.0,
-    "stair_flow_per_m_min": 16.46,
-    "t95_s": 478.36,
+    "stair_flow_per_m_min": 16.52,
+    "t95_s": 482.94,
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 9.19,
-    "fast": 0.0819
+    "detailed": 5.85,
+    "fast": 0.0461
    }
   },
   {
@@ -100,26 +100,26 @@
     "people_through": 1.0
    },
    "fast": {
-    "peak_landing_density": 0.43,
+    "peak_landing_density": 0.45,
     "seconds_over_4": 0.0,
-    "stair_flow_per_m_min": 32.95,
-    "t95_s": 479.06,
+    "stair_flow_per_m_min": 33.11,
+    "t95_s": 485.06,
     "people_through": 1.0
    },
    "seconds": {
-    "detailed": 28.0,
-    "fast": 0.0675
+    "detailed": 21.5,
+    "fast": 0.0479
    }
   }
  ],
  "mean_abs_difference_percent": {
-  "peak_landing_density": 30.2,
-  "stair_flow_per_m_min": 16.3,
-  "t95_s": 9.0
+  "peak_landing_density": 24.9,
+  "stair_flow_per_m_min": 13.2,
+  "t95_s": 6.2
  },
  "correlation_across_cases": {
-  "peak_landing_density": 0.984,
-  "stair_flow_per_m_min": 0.805,
-  "t95_s": 0.96
+  "peak_landing_density": 0.983,
+  "stair_flow_per_m_min": 0.926,
+  "t95_s": 0.995
  }
 }

@@ -34,10 +34,10 @@ log = logging.getLogger("stationtwin.experiments")
 RES = ROOT / "results"
 EVAL, TUNE, SENS, STRESS = 40_000, 2_000, 45_000, 47_000
 CROWDED = [s for s in SCENARIOS if s != "normal"]
-ORDERS = ("reroute", "stagger", "gentle")
+ORDERS = ("reroute", "stagger")
 _cache: dict = {}
 
-# ---- tuning: 24 settings for each rule-based family, on the same evenings
+# ---- tuning: 16 settings for each rule-based family, on the same evenings
 GRID = {
     "reactive": [f"r|{t}|{o}|{h}" for h in (0, 1) for t in (1.5, 2.0, 3.0, 4.0) for o in ORDERS],
     "forecast": [f"f|{t}|{o}|{h}" for h in (0, 1) for t in (3.0, 4.0, 5.0, 6.0) for o in ORDERS],
@@ -45,7 +45,7 @@ GRID = {
         f"g|{t}|{kp}|{ki}|{h}"
         for h in (0, 1)
         for t in (1.0, 1.5, 2.0, 3.0)
-        for kp, ki in ((0.2, 0.1), (0.4, 0.2), (0.1, 0.3))
+        for kp, ki in ((0.2, 0.1), (0.4, 0.3))
     ],
     "search": ["s|2.0|10", "s|2.0|3", "s|2.0|30", "s|3.0|10"],
 }
@@ -71,8 +71,6 @@ CONDITIONS: dict[str, dict] = {
     "follow_20": dict(comply=0.2),
     "stairs_minus_25": dict(stair_cap=0.75),
     "demand_plus_20": dict(demand=1.2),
-    "react_fast": dict(react_scale=0.4),
-    "counterflow_double": dict(counter_loss=0.30),
     "camera_error_double": dict(_camera_error=2.0),
 }
 SENS_POLICIES = ["no_action", "reactive_tuned", "forecast_tuned", "habit", "habit_reactive", "rl", "search"]

@@ -12,7 +12,7 @@ from dataclasses import replace
 import numpy as np
 
 from ..config import ROOT, limit
-from .core import J_LEVEL, J_UP, LEVEL, RESERVED, STAIR_DOWN, STAIR_UP, walk_speed
+from .core import ARRIVING, INSIDE, J_LEVEL, J_UP, LEVEL, RESERVED, STAIR_DOWN, STAIR_UP, walk_speed
 from .demand import Behaviour
 from .model import StationSim
 from .station import PLATFORM
@@ -61,6 +61,41 @@ def corridor(rate, share_far, minutes=70):
         if mean_dens[c] > 0.05:
             out.append((name, mean_dens[c], thr / w, thr * st.length[c] / (mean_dens[c] * st.area[c])))
     return out
+
+
+def two_way_jam(minutes=40, seeds=(1, 2, 3)):
+    """Two dense opposing streams on one stair: how many people per metre and minute still get through?
+    Real corridors at 4.0 to 4.6 people/m2 passed 38 on level ground (data/real)."""
+    out = []
+    for sd in seeds:
+        s = StationSim("normal", sd, Behaviour(slow_share=0))
+        st = s.st
+        s.st = replace(st, area=np.where(st.kind == PLATFORM, 1e6, st.area))
+        rng = np.random.default_rng(sd)
+        n = 9000
+        for k in s.PAX:
+            setattr(s, k, np.resize(getattr(s, k), n).copy())
+        up = (
+            np.arange(n) % 2 == 0
+        )  # half start on platforms 4-5 and leave, half start on the deck and go down
+        s.pkind[:] = np.where(up, ARRIVING, RESERVED)
+        s.pstat[:], s.pout[:], s.pwait[:] = INSIDE, 0, 0
+        s.pvar[:], s.phalf[:], s.ptrain[:] = 0, 0, 0
+        s.pcell[:] = np.where(up, st.ix("P45a"), st.ix("P23a"))
+        s.pdist[:] = rng.random(n) * minutes * 60 * 1.2
+        s.pspeed[:], s.pknown[:] = 1.0, 3
+        s.tplat[0], s.tplat_new[:] = 3, -1
+        s.tarr[:], s.tdep[:], s.tann[:] = 1e8, 1e9, 0
+        s.ptr = n
+        s.N = np.bincount(s.pcell, minlength=st.n).astype(float)
+        s.step(minutes=minutes // 2)
+        f0, dens = s.flow.copy(), []
+        for _ in range(minutes // 2):
+            s.step()
+            dens.append(s.density[st.ix("S1_45")])
+        q = st.pid[st.ix("A1_45"), st.ix("S1_45")]
+        out.append((float(np.mean(dens)), float((s.flow - f0)[q].sum() / (minutes // 2) / 3.0)))
+    return np.mean(out, 0)
 
 
 def lab_speed(rho, beta):
@@ -120,6 +155,12 @@ def validate():
         stair_observed_in_runs=round(top(up), 1),
         green_guide_stairs=limit("stair_flow_max"),
         indian_station_stairs_field=[21, 38],
+    )
+    jam = two_way_jam()
+    res["packed_two_way_stairs"] = dict(
+        density=round(float(jam[0]), 1),
+        people_per_m_min=round(float(jam[1]), 1),
+        real_level_corridor_at_4_to_4_6=38,
     )
     s = StationSim("festival", 1)
     s.step()
